@@ -1,0 +1,18 @@
+# Carpeta que no se debe subir
+borrar_esta_carpeta/
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+
+# Entornos virtuales
+venv/
+.venv/
+
+# Variables de entorno y credenciales
+.env
+.env.*
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db

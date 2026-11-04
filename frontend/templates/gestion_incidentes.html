@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Gestión de incidentes | UNSA{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gestion_incidentes.css') }}">
+{% endblock %}
+{% block content %}
+<div class="incident-management-container">
+    <!-- ENCABEZADO -->
+    <header class="incident-management-header">
+        <div>
+            <h1>Gestión de incidentes</h1>
+            <p>Registra, analiza y gestiona incidentes y brechas de seguridad con apoyo de inteligencia artificial.</p>
+        </div>
+        <a href="{{ url_for('pages.lista_incidentes') }}" class="btn-view-incidents">Ver incidentes registrados</a>
+    </header>
+    <!-- ANÁLISIS CON IA -->
+    <section class="incident-analysis-card">
+        <div class="incident-analysis-heading">
+            <div class="incident-analysis-icon">✦</div>
+            <div>
+                <h2>Analizar incidente con IA</h2>
+                <p>Describe lo ocurrido para que el agente pueda identificar y organizar la información del incidente.</p>
+            </div>
+        </div>
+        <form action="#" method="POST" id="incident-analysis-form">
+            <div class="form-group">
+                <label for="incident-description">Descripción del incidente</label>
+                <textarea
+                    id="incident-description"
+                    name="description"
+                    rows="7"
+                    placeholder="Describe qué ocurrió, cuándo sucedió, qué sistemas o servicios fueron afectados y cualquier otro detalle que conozcas..."
+                    required
+                ></textarea>
+                <small>Incluye toda la información disponible. Podrás revisar y completar los datos después del análisis.</small>
+            </div>
+            <div class="incident-analysis-actions">
+                <a href="{{ url_for('pages.formulario_incidente') }}" class="btn-secondary">Registrar manualmente</a>
+                <button type="submit" class="btn-primary">✦ Analizar con IA</button>
+            </div>
+        </form>
+    </section>
+    <!-- ACCESOS A LA GESTIÓN -->
+    <section class="incident-management-options">
+        <div class="section-heading">
+            <div>
+                <h2>Gestión de incidentes registrados</h2>
+                <p>Accede a las herramientas para consultar y administrar los incidentes.</p>
+            </div>
+        </div>
+        <div class="management-options-grid">
+            <a href="{{ url_for('pages.lista_incidentes') }}" class="management-option-card">
+                <div class="management-option-icon">▤</div>
+                <div>
+                    <h3>Lista de incidentes</h3>
+                    <p>Consulta los incidentes registrados, sus estados y niveles de gravedad.</p>
+                </div>
+                <span>→</span>
+            </a>
+            <a href="{{ url_for('pages.formulario_incidente') }}" class="management-option-card">
+                <div class="management-option-icon">＋</div>
+                <div>
+                    <h3>Nuevo incidente</h3>
+                    <p>Registra un incidente completando el formulario de manera manual.</p>
+                </div>
+                <span>→</span>
+            </a>
+        </div>
+    </section>
+</div>
+{% endblock %}

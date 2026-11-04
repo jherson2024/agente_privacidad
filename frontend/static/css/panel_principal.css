@@ -1,0 +1,431 @@
+/* ===== CONFIGURACIÓN GENERAL ===== */
+.dashboard-container {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 5px 10px;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    color: #000000;
+}
+.dashboard-container * {
+    box-sizing: border-box;
+}
+/* ===== ENCABEZADO ===== */
+.dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 8px;
+}
+.dashboard-header-info h1 {
+    margin: 0 0 2px;
+    color: #800020;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+.dashboard-header-info h1 i {
+    margin-right: 6px;
+}
+.dashboard-header-info p {
+    margin: 0;
+    color: #000000;
+    font-size: 16px;
+    line-height: 1.2;
+}
+.btn-new-incident {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: #800020;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .2s;
+}
+.btn-new-incident:hover {
+    background: #5f0018;
+}
+/* ===== PANEL DEL AGENTE ===== */
+.agent-panel {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    margin: 0 0 9px;
+    background: #ffffff;
+    border: 1px solid #e4dce0;
+    border-left: 4px solid #800020;
+    border-radius: 8px;
+}
+.agent-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.agent-avatar img {
+    display: block;
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+}
+.agent-content {
+    min-width: 0;
+}
+.agent-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 0 0 3px;
+}
+.agent-heading h2 {
+    margin: 0;
+    color: #800020;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.15;
+}
+.agent-heading h2 i {
+    margin-right: 4px;
+}
+.agent-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border-radius: 20px;
+    background: #f5e9ed;
+    color: #800020;
+    font-size: 14px;
+    font-weight: 700;
+}
+.agent-description {
+    margin: 0 0 7px;
+    color: #000000;
+    font-size: 16px;
+    line-height: 1.25;
+}
+/* ===== FUNCIONES DEL AGENTE ===== */
+.agent-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    margin: 0 0 7px;
+}
+.agent-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    min-width: 0;
+    padding: 7px;
+    border: 1px solid #e8e1e4;
+    border-radius: 6px;
+    background: #fcfafb;
+    color: #000000;
+    text-decoration: none;
+    transition: border-color .2s, background .2s;
+}
+.agent-feature:hover {
+    border-color: #800020;
+    background: #f8f0f3;
+}
+.agent-feature-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: #f0e1e6;
+    color: #800020;
+    font-size: 16px;
+}
+.agent-feature-content {
+    min-width: 0;
+}
+.agent-feature h3 {
+    margin: 0 0 2px;
+    color: #800020;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+.agent-feature p {
+    margin: 0;
+    color: #000000;
+    font-size: 14px;
+    line-height: 1.25;
+}
+/* ===== ENTRADA DEL AGENTE ===== */
+.agent-input-area {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 8px;
+    margin: 0 0 6px;
+    border: 1px solid #d8d0d3;
+    border-radius: 6px;
+    background: #ffffff;
+}
+.agent-input-area > i {
+    color: #800020;
+    font-size: 17px;
+}
+.agent-input-area input {
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #000000;
+    font-size: 15px;
+}
+.agent-input-area input::placeholder {
+    color: #000000;
+}
+.agent-input-area input:focus {
+    outline: none;
+}
+/* ===== BOTONES DEL AGENTE ===== */
+.agent-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.btn-agent-primary,
+.btn-agent-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 35px;
+    padding: 6px 11px;
+    border: 1px solid #800020;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+.btn-agent-primary {
+    background: #800020;
+    color: #ffffff;
+}
+.btn-agent-primary:hover {
+    background: #600018;
+}
+.btn-agent-secondary {
+    background: #ffffff;
+    color: #800020;
+}
+.btn-agent-secondary:hover {
+    background: #f6edf0;
+}
+/* ===== INDICADORES ===== */
+.dashboard-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    margin: 0 0 9px;
+}
+.summary-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 68px;
+    padding: 8px 10px;
+    border: 1px solid #e5dfe2;
+    border-radius: 7px;
+    background: #ffffff;
+}
+.summary-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background: #f5e9ed;
+    color: #800020;
+    font-size: 19px;
+}
+.summary-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.summary-card-label {
+    color: #000000;
+    font-size: 15px;
+    font-weight: 600;
+}
+.summary-card-info strong {
+    color: #800020;
+    font-size: 25px;
+    line-height: 1;
+}
+.summary-trend {
+    margin-left: auto;
+    color: #800020;
+    font-size: 18px;
+}
+/* ===== LISTA DE INCIDENTES ===== */
+.incident-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 6px;
+    padding: 0;
+}
+.incident-list-heading h2 {
+    margin: 0;
+    color: #800020;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.15;
+}
+.incident-list-heading h2 i {
+    margin-right: 5px;
+}
+.incident-list-heading p {
+    margin: 2px 0 0;
+    padding: 0;
+    color: #000000;
+    font-size: 14px;
+    line-height: 1.2;
+}
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1050px) {
+    .agent-feature-grid {
+        grid-template-columns: 1fr;
+    }
+    .dashboard-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 650px) {
+    .dashboard-container {
+        padding: 8px;
+    }
+    .dashboard-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .agent-panel {
+        grid-template-columns: 1fr;
+        gap: 7px;
+        padding: 9px;
+    }
+    .agent-avatar img {
+        width: 85px;
+        height: 85px;
+    }
+    .agent-heading h2 {
+        font-size: 20px;
+    }
+    .dashboard-summary {
+        grid-template-columns: 1fr;
+    }
+    .agent-actions {
+        flex-direction: column;
+    }
+    .btn-agent-primary,
+    .btn-agent-secondary {
+        width: 100%;
+    }
+}
+/* ===== ESTRUCTURA A PANTALLA COMPLETA ===== */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+.main-content {
+    height: 100vh;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.dashboard-container {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+/* ===== CONTENIDO SUPERIOR ===== */
+.dashboard-header,
+.agent-panel,
+.dashboard-summary {
+    flex-shrink: 0;
+}
+/* ===== LISTA DE INCIDENTES ===== */
+.incident-list-section {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+.incident-list-heading {
+    flex-shrink: 0;
+}
+/* ===== SCROLL EXCLUSIVO DE LA TABLA ===== */
+.incident-list-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+.incident-table-wrapper {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: auto;
+}
+.incident-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.incident-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #ffffff;
+}
+.incident-table-footer {
+    flex-shrink: 0;
+}
+/* ===== EVITAR DESBORDAMIENTO EN MÓVILES ===== */
+@media (max-width: 650px) {
+    .main-content {
+        height: 100dvh;
+    }
+    .dashboard-container {
+        padding: 8px;
+    }
+}

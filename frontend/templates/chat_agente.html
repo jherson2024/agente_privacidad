@@ -1,0 +1,38 @@
+<div class="agent-chat-widget" id="agent-chat-widget" aria-hidden="true">
+    <div class="agent-chat-window" id="agent-chat-window">
+        <header class="agent-chat-header">
+            <div class="agent-chat-header-info">
+                <div class="agent-chat-avatar">✦</div>
+                <div>
+                    <h2>Agente de Gestión de Incidentes</h2>
+                    <span>Asistente de seguridad UNSA</span>
+                </div>
+            </div>
+            <div class="agent-chat-controls">
+                <button type="button" id="minimize-agent-chat" aria-label="Minimizar">−</button>
+                <button type="button" id="close-agent-chat" aria-label="Cerrar">×</button>
+            </div>
+        </header>
+        <div class="agent-chat-messages" id="chat-messages" aria-live="polite">
+            <div class="agent-message">
+                <div class="message-avatar">✦</div>
+                <div class="message-content">
+                    <span class="message-sender">Agente de Gestión de Incidentes</span>
+                    <div class="message-bubble">
+                        <p>Hola, soy el agente de Gestión de Incidentes y Brechas de Seguridad de la UNSA.</p>
+                        <p>Puedo orientarte sobre incidentes, información relevante y posibles medidas de respuesta.</p>
+                        <p>¿Sobre qué situación deseas conversar?</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <form class="agent-chat-input-area" id="agent-chat-form">
+            <div class="agent-chat-input-wrapper">
+                <textarea id="chat-message" name="message" rows="1" placeholder="Escribe tu mensaje..." aria-label="Mensaje para el agente" required></textarea>
+                <button type="submit" class="btn-send-message" aria-label="Enviar mensaje">➤</button>
+            </div>
+            <small>Las acciones propuestas deberán ser revisadas y aprobadas por el usuario.</small>
+        </form>
+    </div>
+    <button type="button" class="agent-chat-minimized" id="restore-agent-chat">✦ Conversar con el agente</button>
+</div>

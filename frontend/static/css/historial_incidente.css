@@ -1,0 +1,279 @@
+
+.incident-history-container {
+    width: 100%;
+    min-height: 100%;
+    padding: 8px 14px;
+    overflow-x: hidden;
+    color: #000;
+    font-size: 19px;
+}
+.incident-history-header,
+.incident-history-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 7px;
+}
+.incident-history-header h1 {
+    margin: 0 0 1px;
+    color: #000;
+    font-size: 30px;
+    font-weight: 800;
+}
+.incident-history-header p,
+.incident-history-section-header p {
+    margin: 0;
+    color: #000;
+    font-size: 18px;
+}
+.incident-history-header > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    color: #000;
+    text-decoration: none;
+}
+.incident-history-summary,
+.incident-history-events {
+    background: #fff;
+    border: 1px solid #d5d5d5;
+    border-radius: 6px;
+    padding: 10px 13px;
+    margin-bottom: 8px;
+    box-shadow: none;
+}
+.incident-history-summary-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 7px;
+}
+.incident-history-label,
+.incident-history-field > span,
+.incident-history-description > span {
+    display: block;
+    color: #000;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 1px;
+}
+.incident-history-summary-header h2 {
+    margin: 0;
+    color: #000;
+    font-size: 26px;
+    font-weight: 800;
+}
+.incident-history-status {
+    padding: 4px 9px;
+    border-radius: 5px;
+    background: #eee;
+    color: #000;
+    font-size: 16px;
+    font-weight: 700;
+}
+.incident-history-main-data {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px 12px;
+}
+.incident-history-field {
+    min-width: 0;
+}
+.incident-history-field strong {
+    display: block;
+    color: #000;
+    font-size: 19px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.incident-history-description {
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px solid #ddd;
+}
+.incident-history-description p {
+    margin: 0;
+    color: #000;
+    font-size: 19px;
+    line-height: 1.25;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.incident-history-summary-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 3px;
+}
+.incident-history-summary-actions .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: #000;
+    text-decoration: none;
+}
+.incident-history-section-header {
+    margin-bottom: 9px;
+}
+.incident-history-section-header h2 {
+    margin: 0 0 3px;
+    color: #000;
+    font-size: 25px;
+    font-weight: 800;
+}
+.incident-history-count {
+    color: #000;
+    background: #eee;
+    padding: 4px 9px;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.incident-history-timeline {
+    position: relative;
+    padding-left: 2px;
+}
+.incident-history-event {
+    position: relative;
+    display: flex;
+    gap: 8px;
+    padding-bottom: 9px;
+}
+.incident-history-event:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 13px;
+    top: 26px;
+    bottom: 0;
+    width: 2px;
+    background: #ccc;
+}
+.incident-history-event-marker {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #eee;
+    color: #000;
+    font-size: 13px;
+}
+.incident-history-event-content {
+    flex: 1;
+    min-width: 0;
+    padding-top: 1px;
+}
+.incident-history-event-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 3px;
+}
+.incident-history-event-type {
+    display: inline-block;
+    margin-bottom: 1px;
+    color: #000;
+    font-size: 16px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .2px;
+}
+.incident-history-event-header h3 {
+    margin: 0;
+    color: #000;
+    font-size: 19px;
+    font-weight: 800;
+}
+.incident-history-event-header time {
+    color: #000;
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.incident-history-event-content > p {
+    margin: 0;
+    color: #000;
+    font-size: 19px;
+    line-height: 1.25;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.incident-history-recipients {
+    margin-top: 4px;
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: #f3f3f3;
+}
+.incident-history-recipients span {
+    display: block;
+    margin-bottom: 1px;
+    color: #000;
+    font-size: 16px;
+    font-weight: 800;
+}
+.incident-history-recipients p {
+    margin: 0;
+    color: #000;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+.incident-history-empty {
+    padding: 14px 10px;
+    text-align: center;
+    color: #000;
+}
+.incident-history-empty > i {
+    margin-bottom: 4px;
+    font-size: 27px;
+    color: #000;
+}
+.incident-history-empty h3 {
+    margin: 0 0 5px;
+    color: #000;
+    font-size: 21px;
+    font-weight: 800;
+}
+.incident-history-empty p {
+    margin: 0;
+    color: #000;
+    font-size: 18px;
+}
+@media (max-width: 1000px) {
+    .incident-history-main-data {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 600px) {
+    .incident-history-container {
+        padding: 7px;
+    }
+    .incident-history-summary,
+    .incident-history-events {
+        padding: 9px;
+    }
+    .incident-history-main-data {
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+    .incident-history-event-header {
+        flex-direction: column;
+        gap: 4px;
+    }
+    .incident-history-section-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

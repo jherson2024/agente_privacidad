@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestión de Incidentes y Brechas de Seguridad | UNSA{% endblock %}</title>
+    <!-- ICONOS FONT AWESOME -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- CSS GENERAL DE LA BARRA LATERAL -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}">
+    <!-- CSS ESPECÍFICO DE CADA PÁGINA -->
+    {% block styles %}{% endblock %}
+</head>
+<body>
+    <!-- BARRA LATERAL -->
+    {% include 'sidebar.html' %}
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+    <!-- MODALES -->
+    {% block modals %}{% endblock %}
+    <!-- JAVASCRIPT DE CADA PÁGINA -->
+    {% block scripts %}{% endblock %}
+</body>
+</html>

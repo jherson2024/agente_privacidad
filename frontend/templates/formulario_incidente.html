@@ -1,0 +1,274 @@
+
+{% extends "base.html" %}
+{% block title %}{% if incidente %}Editar incidente{% else %}Registro de incidente{% endif %} | UNSA{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/formulario_incidente.css') }}">
+{% endblock %}
+{% block content %}
+<div class="incident-form-container">
+    <header class="incident-form-header">
+        <div>
+            <h1>{% if incidente %}Editar incidente{% else %}Registro de incidente{% endif %}</h1>
+            <p>{% if incidente %}Modifica la información del incidente seleccionado.{% else %}Completa la información del incidente de seguridad para su registro y seguimiento.{% endif %}</p>
+        </div>
+        <a href="{{ url_for('pages.lista_incidentes') }}" class="btn-back">← Volver a incidentes</a>
+    </header>
+    {% if error %}<div class="form-alert form-alert-error">{{ error }}</div>{% endif %}
+    {% if resultado %}<div class="form-alert form-alert-success">{{ resultado }}</div>{% endif %}
+    {% if errores %}<div class="form-alert form-alert-error"><p>Revisa los siguientes campos:</p><ul>{% for mensaje in errores %}<li>{{ mensaje }}</li>{% endfor %}</ul></div>{% endif %}
+    <form action="{{ url_for('pages.guardar_incidente') }}" method="POST" enctype="multipart/form-data" id="incident-registration-form">
+        {% if incidente %}
+        <input type="hidden" name="incident_id" value="{{ incidente.id }}">
+        {% endif %}
+        <p class="form-legend"><span class="required-label">*</span> Campos obligatorios.</p>
+        <section class="incident-form-section">
+            <div class="form-section-heading"><span class="form-section-number">01</span><div><h2>Datos del representante</h2><p>Información de la persona que reporta el incidente.</p></div></div>
+            <div class="form-grid">
+                <div class="form-field"><label for="rep_document_number">Documento de identidad</label><input type="text" id="rep_document_number" name="rep_document_number" maxlength="20" value="{{ incidente.rep_document_number if incidente else '' }}"></div>
+                <div class="form-field"><label for="rep_document_expiry">Vencimiento del documento</label><input type="date" id="rep_document_expiry" name="rep_document_expiry" value="{{ incidente.rep_document_expiry if incidente else '' }}"></div>
+                <div class="form-field"><label for="rep_first_name">Nombres</label><input type="text" id="rep_first_name" name="rep_first_name" maxlength="100" value="{{ incidente.rep_first_name if incidente else '' }}"></div>
+                <div class="form-field"><label for="rep_last_name_p">Apellido paterno</label><input type="text" id="rep_last_name_p" name="rep_last_name_p" maxlength="100" value="{{ incidente.rep_last_name_p if incidente else '' }}"></div>
+                <div class="form-field"><label for="rep_last_name_m">Apellido materno</label><input type="text" id="rep_last_name_m" name="rep_last_name_m" maxlength="100" value="{{ incidente.rep_last_name_m if incidente else '' }}"></div>
+                <div class="form-field"><label for="rep_position">Cargo</label><input type="text" id="rep_position" name="rep_position" maxlength="100" value="{{ incidente.rep_position if incidente else '' }}"></div>
+                <div class="form-field"><label for="rep_phone">Teléfono</label><input type="tel" id="rep_phone" name="rep_phone" maxlength="20" value="{{ incidente.rep_phone if incidente else '' }}"></div>
+                <div class="form-field"><label for="rep_email">Correo electrónico</label><input type="email" id="rep_email" name="rep_email" maxlength="254" value="{{ incidente.rep_email if incidente else '' }}"></div>
+            </div>
+        </section>
+        <section class="incident-form-section">
+            <div class="form-section-heading"><span class="form-section-number">02</span><div><h2>Datos de la entidad</h2><p>Información de la entidad donde ocurrió el incidente.</p></div></div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="entity_type">Tipo de entidad</label>
+                    <select id="entity_type" name="entity_type">
+                        <option value="">Seleccionar</option>
+                        <option value="R" {% if incidente and incidente.entity_type == 'R' %}selected{% endif %}>Privada</option>
+                        <option value="U" {% if incidente and incidente.entity_type == 'U' %}selected{% endif %}>Pública</option>
+                    </select>
+                </div>
+                <div class="form-field"><label for="entity_ruc">RUC</label><input type="text" id="entity_ruc" name="entity_ruc" maxlength="11" inputmode="numeric" value="{{ incidente.entity_ruc if incidente else '' }}"></div>
+                <div class="form-field"><label for="entity_name">Nombre de la entidad</label><input type="text" id="entity_name" name="entity_name" maxlength="200" value="{{ incidente.entity_name if incidente else '' }}"></div>
+                <div class="form-field"><label for="entity_phone">Teléfono de la entidad</label><input type="tel" id="entity_phone" name="entity_phone" maxlength="20" value="{{ incidente.entity_phone if incidente else '' }}"></div>
+                <div class="form-field"><label for="entity_extension">Anexo</label><input type="text" id="entity_extension" name="entity_extension" maxlength="10" value="{{ incidente.entity_extension if incidente else '' }}"></div>
+                <div class="form-field">
+                    <label for="entity_department">Departamento</label>
+                    <select id="entity_department" name="entity_department">
+                        <option value="">Seleccionar</option>
+                        {% for departamento in ['Amazonas','Áncash','Apurímac','Arequipa','Ayacucho','Cajamarca','Callao','Cusco','Huancavelica','Huánuco','Ica','Junín','La Libertad','Lambayeque','Lima','Loreto','Madre de Dios','Moquegua','Pasco','Piura','Puno','San Martín','Tacna','Tumbes','Ucayali'] %}
+                        <option value="{{ departamento }}" {% if incidente and incidente.entity_department == departamento %}selected{% endif %}>{{ departamento }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-field"><label for="entity_province">Provincia</label><input type="text" id="entity_province" name="entity_province" maxlength="100" value="{{ incidente.entity_province if incidente else '' }}"></div>
+                <div class="form-field"><label for="entity_district">Distrito</label><input type="text" id="entity_district" name="entity_district" maxlength="100" value="{{ incidente.entity_district if incidente else '' }}"></div>
+            </div>
+        </section>
+        <section class="incident-form-section">
+            <div class="form-section-heading"><span class="form-section-number">03</span><div><h2>Información del incidente</h2><p>Identificación, clasificación y descripción del incidente.</p></div></div>
+            <div class="form-grid">
+                <div class="form-field form-field-full"><label for="title">Título del incidente <span class="required-label">*</span></label><input type="text" id="title" name="title" maxlength="150" value="{{ incidente.title if incidente else '' }}" required></div>
+                <div class="form-field">
+                    <label for="incident_type">Tipo de incidente <span class="required-label">*</span></label>
+                    <select id="incident_type" name="incident_type" required>
+                        <option value="">Seleccionar</option>
+                        <option value="UA" {% if incidente and incidente.incident_type == 'UA' %}selected{% endif %}>Acceso no autorizado</option>
+                        <option value="DL" {% if incidente and incidente.incident_type == 'DL' %}selected{% endif %}>Fuga o pérdida de datos</option>
+                        <option value="MW" {% if incidente and incidente.incident_type == 'MW' %}selected{% endif %}>Malware o ransomware</option>
+                        <option value="PH" {% if incidente and incidente.incident_type == 'PH' %}selected{% endif %}>Phishing o ingeniería social</option>
+                        <option value="DS" {% if incidente and incidente.incident_type == 'DS' %}selected{% endif %}>Denegación de servicio</option>
+                        <option value="HE" {% if incidente and incidente.incident_type == 'HE' %}selected{% endif %}>Error humano</option>
+                        <option value="DV" {% if incidente and incidente.incident_type == 'DV' %}selected{% endif %}>Robo o pérdida de dispositivo</option>
+                        <option value="OT" {% if incidente and incidente.incident_type == 'OT' %}selected{% endif %}>Otro</option>
+                    </select>
+                </div>
+                <div class="form-field"><label for="incident_date">Fecha del incidente <span class="required-label">*</span></label><input type="date" id="incident_date" name="incident_date" value="{{ incidente.incident_date if incidente else '' }}" required></div>
+                <div class="form-field"><label for="incident_time">Hora del incidente</label><input type="time" id="incident_time" name="incident_time" value="{{ incidente.incident_time if incidente else '' }}"></div>
+                <div class="form-field"><label for="detection_date">Fecha de detección</label><input type="date" id="detection_date" name="detection_date" value="{{ incidente.detection_date if incidente else '' }}"></div>
+                <div class="form-field"><label for="detection_time">Hora de detección</label><input type="time" id="detection_time" name="detection_time" value="{{ incidente.detection_time if incidente else '' }}"></div>
+                <div class="form-field">
+                    <label for="severity">Severidad</label>
+                    <select id="severity" name="severity">
+                        <option value="">Sin determinar</option>
+                        <option value="L" {% if incidente and incidente.severity == 'L' %}selected{% endif %}>Baja</option>
+                        <option value="M" {% if incidente and incidente.severity == 'M' %}selected{% endif %}>Media</option>
+                        <option value="H" {% if incidente and incidente.severity == 'H' %}selected{% endif %}>Alta</option>
+                        <option value="C" {% if incidente and incidente.severity == 'C' %}selected{% endif %}>Crítica</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="impact">Impacto</label>
+                    <select id="impact" name="impact">
+                        <option value="">Sin determinar</option>
+                        <option value="L" {% if incidente and incidente.impact == 'L' %}selected{% endif %}>Bajo</option>
+                        <option value="M" {% if incidente and incidente.impact == 'M' %}selected{% endif %}>Medio</option>
+                        <option value="H" {% if incidente and incidente.impact == 'H' %}selected{% endif %}>Alto</option>
+                        <option value="V" {% if incidente and incidente.impact == 'V' %}selected{% endif %}>Muy alto</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="involves_personal_data">¿Involucra datos personales? <span class="required-label">*</span></label>
+                    <select id="involves_personal_data" name="involves_personal_data" required>
+                        <option value="">Seleccionar</option>
+                        <option value="true" {% if incidente and incidente.involves_personal_data is sameas true %}selected{% endif %}>Sí</option>
+                        <option value="false" {% if incidente and incidente.involves_personal_data is sameas false %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+                <div class="form-field"><label for="compromised_system">Sistema comprometido</label><input type="text" id="compromised_system" name="compromised_system" maxlength="255" value="{{ incidente.compromised_system if incidente else '' }}"></div>
+                <div class="form-field form-field-full"><label for="affected_url">URL afectada</label><input type="url" id="affected_url" name="affected_url" maxlength="500" placeholder="https://ejemplo.com/recurso-afectado" value="{{ incidente.affected_url if incidente else '' }}"></div>
+                <div class="form-field form-field-full"><label for="description">Descripción detallada</label><textarea id="description" name="description" rows="3">{{ incidente.description if incidente else '' }}</textarea></div>
+                <div class="form-field"><label for="reported_by">Reportado por</label><input type="text" id="reported_by" name="reported_by" maxlength="150" value="{{ incidente.reported_by if incidente else '' }}"></div>
+                <div class="form-field"><label for="assigned_to">Responsable asignado</label><input type="text" id="assigned_to" name="assigned_to" maxlength="150" value="{{ incidente.assigned_to if incidente else '' }}"></div>
+            </div>
+        </section>
+        <section class="incident-form-section">
+            <div class="form-section-heading"><span class="form-section-number">04</span><div><h2>Datos personales afectados</h2><p>Información sobre los datos y personas posiblemente comprometidos.</p></div></div>
+            <div class="form-grid">
+                <div class="form-field"><label for="affected_treatment">Tratamiento de datos afectado</label><input type="text" id="affected_treatment" name="affected_treatment" maxlength="200" value="{{ incidente.affected_treatment if incidente else '' }}"></div>
+                <div class="form-field"><label for="num_affected_subjects">Número estimado de personas afectadas</label><input type="number" id="num_affected_subjects" name="num_affected_subjects" min="0" value="{{ incidente.num_affected_subjects if incidente and incidente.num_affected_subjects is not none else '' }}"></div>
+                <div class="form-field form-field-full"><label for="affected_data_types">Tipos de datos personales afectados</label><textarea id="affected_data_types" name="affected_data_types" rows="2" placeholder="Indica los tipos de datos afectados">{{ incidente.affected_data_types|tojson if incidente and incidente.affected_data_types is not none else '' }}</textarea></div>
+            </div>
+        </section>
+        <section class="incident-form-section">
+            <div class="form-section-heading"><span class="form-section-number">05</span><div><h2>Contacto de protección de datos</h2><p>Datos de contacto del responsable de protección de datos.</p></div></div>
+            <div class="form-grid">
+                <div class="form-field"><label for="dpo_contact_name">Nombre del contacto</label><input type="text" id="dpo_contact_name" name="dpo_contact_name" maxlength="150" value="{{ incidente.dpo_contact_name if incidente else '' }}"></div>
+                <div class="form-field"><label for="dpo_contact_email">Correo electrónico</label><input type="email" id="dpo_contact_email" name="dpo_contact_email" maxlength="254" value="{{ incidente.dpo_contact_email if incidente else '' }}"></div>
+                <div class="form-field"><label for="dpo_contact_phone">Teléfono</label><input type="tel" id="dpo_contact_phone" name="dpo_contact_phone" maxlength="20" value="{{ incidente.dpo_contact_phone if incidente else '' }}"></div>
+            </div>
+        </section>
+        <section class="incident-form-section">
+            <div class="form-section-heading"><span class="form-section-number">06</span><div><h2>Medidas de seguridad</h2><p>Registra las medidas adoptadas frente al incidente.</p></div></div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="measure_updated_registry">¿Actualizó el registro de incidentes?</label>
+                    <select id="measure_updated_registry" name="measure_updated_registry">
+                        <option value="">Seleccionar</option>
+                        <option value="Y" {% if incidente and incidente.measure_updated_registry == 'Y' %}selected{% endif %}>Sí</option>
+                        <option value="N" {% if incidente and incidente.measure_updated_registry == 'N' %}selected{% endif %}>No</option>
+                        <option value="U" {% if incidente and incidente.measure_updated_registry == 'U' %}selected{% endif %}>Desconocido</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="measure_new_security">¿Adoptó nuevas medidas de seguridad?</label>
+                    <select id="measure_new_security" name="measure_new_security">
+                        <option value="">Seleccionar</option>
+                        <option value="Y" {% if incidente and incidente.measure_new_security == 'Y' %}selected{% endif %}>Sí</option>
+                        <option value="N" {% if incidente and incidente.measure_new_security == 'N' %}selected{% endif %}>No</option>
+                        <option value="U" {% if incidente and incidente.measure_new_security == 'U' %}selected{% endif %}>Desconocido</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="measure_improved_policies">¿Mejoró procedimientos y políticas?</label>
+                    <select id="measure_improved_policies" name="measure_improved_policies">
+                        <option value="">Seleccionar</option>
+                        <option value="Y" {% if incidente and incidente.measure_improved_policies == 'Y' %}selected{% endif %}>Sí</option>
+                        <option value="N" {% if incidente and incidente.measure_improved_policies == 'N' %}selected{% endif %}>No</option>
+                        <option value="U" {% if incidente and incidente.measure_improved_policies == 'U' %}selected{% endif %}>Desconocido</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="measure_considered_resolved">¿Considera resuelto el incidente?</label>
+                    <select id="measure_considered_resolved" name="measure_considered_resolved">
+                        <option value="">Seleccionar</option>
+                        <option value="Y" {% if incidente and incidente.measure_considered_resolved == 'Y' %}selected{% endif %}>Sí</option>
+                        <option value="N" {% if incidente and incidente.measure_considered_resolved == 'N' %}selected{% endif %}>No</option>
+                        <option value="U" {% if incidente and incidente.measure_considered_resolved == 'U' %}selected{% endif %}>Desconocido</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="measure_reported_authorities">¿Reportó el incidente a las autoridades?</label>
+                    <select id="measure_reported_authorities" name="measure_reported_authorities">
+                        <option value="">Seleccionar</option>
+                        <option value="Y" {% if incidente and incidente.measure_reported_authorities == 'Y' %}selected{% endif %}>Sí</option>
+                        <option value="N" {% if incidente and incidente.measure_reported_authorities == 'N' %}selected{% endif %}>No</option>
+                        <option value="U" {% if incidente and incidente.measure_reported_authorities == 'U' %}selected{% endif %}>Desconocido</option>
+                    </select>
+                </div>
+                <div class="form-field"><label for="resolved_date">Fecha de resolución</label><input type="date" id="resolved_date" name="resolved_date" value="{{ incidente.resolved_date if incidente else '' }}"></div>
+                <div class="form-field form-field-full"><label for="security_measures_adopted">Descripción de las medidas adoptadas</label><textarea id="security_measures_adopted" name="security_measures_adopted" rows="3">{{ incidente.security_measures_adopted|tojson if incidente and incidente.security_measures_adopted is not none else '' }}</textarea></div>
+                <div class="form-field form-field-full">
+                    <label for="affected_cid">Dimensiones afectadas</label>
+                    <select id="affected_cid" name="affected_cid" multiple>
+                        <option value="C" {% if incidente and 'C' in (incidente.affected_cid or []) %}selected{% endif %}>Confidencialidad</option>
+                        <option value="I" {% if incidente and 'I' in (incidente.affected_cid or []) %}selected{% endif %}>Integridad</option>
+                        <option value="D" {% if incidente and 'D' in (incidente.affected_cid or []) %}selected{% endif %}>Disponibilidad</option>
+                    </select>
+                    <small>Puedes seleccionar más de una dimensión.</small>
+                </div>
+            </div>
+        </section>
+        <section class="incident-form-section">
+            <div class="form-section-heading"><span class="form-section-number">07</span><div><h2>Documentos y evidencias</h2><p>Adjunta uno o varios archivos que respalden el reporte.</p></div></div>
+            <div class="form-grid">
+                <div class="form-field form-field-full">
+                    <label for="attachments">Seleccionar documentos y evidencias</label>
+                    <input type="file" id="attachments" name="attachments" multiple accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip">
+                    <small>Puedes agregar varios archivos y eliminar individualmente los que no necesites.</small>
+                </div>
+                <div class="form-field form-field-full">
+                    <div id="attachment-list" aria-live="polite">
+                        <p id="attachment-empty">Todavía no has seleccionado archivos nuevos.</p>
+                        <ul id="attachment-items"></ul>
+                    </div>
+                </div>
+                <div class="form-field form-field-full"><label for="evidence_refs">Referencias adicionales de evidencia</label><textarea id="evidence_refs" name="evidence_refs" rows="2" placeholder="Describe otras referencias o ubicaciones de evidencias">{{ incidente.evidence_refs if incidente else '' }}</textarea></div>
+            </div>
+        </section>
+        <div class="incident-form-actions">
+            <a href="{{ url_for('pages.lista_incidentes') }}" class="btn-cancel">Cancelar</a>
+            <button type="reset" class="button button-secondary">Limpiar</button>
+            <button type="submit" class="btn-save">{% if incidente %}Guardar cambios{% else %}Guardar incidente{% endif %}</button>
+        </div>
+    </form>
+</div>
+<script>
+(() => {
+    const input = document.getElementById("attachments");
+    const list = document.getElementById("attachment-items");
+    const empty = document.getElementById("attachment-empty");
+    const form = document.getElementById("incident-registration-form");
+    if (!input || !list || !empty || !form) return;
+    let selectedFiles = [];
+    const formatSize = bytes => bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    function updateInput() {
+        const transfer = new DataTransfer();
+        selectedFiles.forEach(file => transfer.items.add(file));
+        input.files = transfer.files;
+    }
+    function renderFiles() {
+        list.innerHTML = "";
+        empty.hidden = selectedFiles.length > 0;
+        selectedFiles.forEach((file, index) => {
+            const item = document.createElement("li");
+            const info = document.createElement("span");
+            info.textContent = `${file.name} (${formatSize(file.size)})`;
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.textContent = "Eliminar";
+            remove.setAttribute("aria-label", `Eliminar ${file.name}`);
+            remove.addEventListener("click", () => {
+                selectedFiles.splice(index, 1);
+                updateInput();
+                renderFiles();
+            });
+            item.append(info, remove);
+            list.appendChild(item);
+        });
+    }
+    input.addEventListener("change", () => {
+        Array.from(input.files).forEach(file => {
+            if (!selectedFiles.some(existing => existing.name === file.name && existing.size === file.size && existing.lastModified === file.lastModified)) selectedFiles.push(file);
+        });
+        updateInput();
+        renderFiles();
+    });
+    form.addEventListener("reset", () => {
+        selectedFiles = [];
+        setTimeout(() => {
+            updateInput();
+            renderFiles();
+        }, 0);
+    });
+    renderFiles();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,66 @@
+<section class="incident-list-section">
+    <form method="GET" action="{{ request.path }}" class="incident-filters-form">
+        <div class="filter-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" name="q" placeholder="Buscar por código, título o palabra clave..." value="{{ filtros.q if filtros else '' }}">
+        </div>
+        <div class="filter-group">
+            <label>Estado</label>
+            <select name="estado">
+                <option value="">Todos</option>
+                <option value="A">Registrado</option>
+                <option value="P">En evaluación</option>
+                <option value="C">Cerrado</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Tipo de incidente</label>
+            <select name="tipo">
+                <option value="">Todos</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Gravedad</label>
+            <select name="severidad">
+                <option value="">Todas</option>
+                <option value="A">Alta</option>
+                <option value="M">Media</option>
+                <option value="B">Baja</option>
+                <option value="C">Crítica</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Fecha de registro</label>
+            <input type="date" name="fecha">
+        </div>
+        <button type="submit" class="btn-filter"><i class="fa-solid fa-filter"></i> Filtrar</button>
+        <button type="reset" class="btn-clear-filters">Limpiar</button>
+    </form>
+    <div class="incident-list-card">
+        <div class="incident-table-wrapper">
+            <table class="incident-table">
+                <thead>
+                    <tr>
+                        <th>Código <i class="fa-solid fa-sort"></i></th>
+                        <th>Título del incidente <i class="fa-solid fa-sort"></i></th>
+                        <th>Tipo de incidente <i class="fa-solid fa-sort"></i></th>
+                        <th>Fecha del incidente <i class="fa-solid fa-sort"></i></th>
+                        <th>Estado <i class="fa-solid fa-sort"></i></th>
+                        <th>Gravedad <i class="fa-solid fa-sort"></i></th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="7" class="incident-table-empty">
+                            <i class="fa-solid fa-spinner fa-spin"></i> Cargando incidentes...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="incident-table-footer">
+            <span>Mostrando 0 incidentes</span>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,129 @@
+
+{% extends "base.html" %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/historial_incidente.css') }}?v=1">
+{% endblock %}
+{% block title %}Historial del incidente{% endblock %}
+{% block content %}
+<div class="incident-history-container">
+    <div class="incident-history-header">
+        <div>
+            <h1>Historial del incidente</h1>
+            <p>Consulta la información y los eventos registrados de este incidente.</p>
+        </div>
+        <a href="{{ url_for('pages.lista_incidentes') }}" class="action-btn" title="Volver a incidentes" aria-label="Volver a incidentes">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+    </div>
+    {% if incidente %}
+    <section class="incident-history-summary">
+        <div class="incident-history-summary-header">
+            <div>
+                <span class="incident-history-label">Código del incidente</span>
+                <h2>{{ incidente.incident_code or 'Sin código' }}</h2>
+            </div>
+            <span class="incident-history-status">{{ incidente.status or 'Sin estado' }}</span>
+        </div>
+        <div class="incident-history-main-data">
+            <div class="incident-history-field">
+                <span>Título</span>
+                <strong>{{ incidente.title or 'Sin información' }}</strong>
+            </div>
+            <div class="incident-history-field">
+                <span>Tipo de incidente</span>
+                <strong>{{ incidente.incident_type or 'Sin información' }}</strong>
+            </div>
+            <div class="incident-history-field">
+                <span>Fecha del incidente</span>
+                <strong>{{ incidente.incident_date or 'Sin información' }}</strong>
+            </div>
+            <div class="incident-history-field">
+                <span>Hora del incidente</span>
+                <strong>{{ incidente.incident_time or 'Sin información' }}</strong>
+            </div>
+            <div class="incident-history-field">
+                <span>Severidad</span>
+                <strong>{{ incidente.severity or 'Sin información' }}</strong>
+            </div>
+            <div class="incident-history-field">
+                <span>Impacto</span>
+                <strong>{{ incidente.impact or 'Sin información' }}</strong>
+            </div>
+            <div class="incident-history-field">
+                <span>Entidad afectada</span>
+                <strong>{{ incidente.entity_name or 'Sin información' }}</strong>
+            </div>
+            <div class="incident-history-field">
+                <span>Datos personales involucrados</span>
+                <strong>
+                    {% if incidente.involves_personal_data is sameas true %}
+                        Sí
+                    {% elif incidente.involves_personal_data is sameas false %}
+                        No
+                    {% else %}
+                        Por determinar
+                    {% endif %}
+                </strong>
+            </div>
+        </div>
+        <div class="incident-history-description">
+            <span>Descripción del incidente</span>
+            <p>{{ incidente.description or 'No se registró una descripción.' }}</p>
+        </div>
+        <div class="incident-history-summary-actions">
+            <a href="{{ url_for('pages.editar_incidente', incident_id=incidente.id) }}" class="action-btn" title="Editar incidente" aria-label="Editar incidente">
+                <i class="fa-solid fa-pen"></i>
+            </a>
+        </div>
+    </section>
+    <section class="incident-history-events">
+        <div class="incident-history-section-header">
+            <div>
+                <h2>Registro de actividad</h2>
+                <p>Eventos y cambios registrados para este incidente.</p>
+            </div>
+            <span class="incident-history-count">{{ historial|length }} eventos</span>
+        </div>
+        {% if historial %}
+        <div class="incident-history-timeline">
+            {% for evento in historial %}
+            <article class="incident-history-event">
+                <div class="incident-history-event-marker">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div class="incident-history-event-content">
+                    <div class="incident-history-event-header">
+                        <div>
+                            <span class="incident-history-event-type">{{ evento.event_type }}</span>
+                            <h3>{{ evento.actor or 'Sistema' }}</h3>
+                        </div>
+                        <time>{{ evento.changed_at }}</time>
+                    </div>
+                    <p>{{ evento.description }}</p>
+                    {% if evento.recipients_snapshot %}
+                    <div class="incident-history-recipients">
+                        <span>Destinatarios</span>
+                        <p>{{ evento.recipients_snapshot }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="incident-history-empty">
+            <i class="fa-regular fa-clock"></i>
+            <h3>Sin eventos registrados</h3>
+            <p>Aún no hay movimientos registrados en el historial de este incidente.</p>
+        </div>
+        {% endif %}
+    </section>
+    {% else %}
+    <div class="incident-history-empty">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <h3>Incidente no encontrado</h3>
+        <p>No se encontró la información del incidente solicitado.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

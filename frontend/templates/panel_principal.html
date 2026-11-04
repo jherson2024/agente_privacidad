@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Incidentes | Gestión de Incidentes - UNSA{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/panel_principal.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tabla_incidentes.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chat_agente.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/lista_incidentes.css') }}?v=3">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/historial_incidente.css') }}">
+{% endblock %}
+{% block content %}
+<div class="dashboard-container">
+    <header class="dashboard-header">
+        <div class="dashboard-header-info">
+            <h1><i class="fa-solid fa-shield-halved"></i> Incidentes</h1>
+        </div>
+        <a href="{{ url_for('pages.formulario_incidente') }}" class="btn-new-incident">
+            <i class="fa-solid fa-plus"></i> Nuevo incidente
+        </a>
+    </header>
+    <section class="agent-panel">
+        <div class="agent-avatar">
+            <img src="{{ url_for('static', filename='img/agente_robot.png') }}" alt="Agente de Gestión de Incidentes">
+        </div>
+        <div class="agent-content">
+            <div class="agent-heading">
+                <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Agente de Gestión de Incidentes</h2>
+                <span class="agent-badge"><i class="fa-solid fa-star"></i> Asistente inteligente (IA)</span>
+            </div>
+            <p class="agent-description">Hola, soy tu asistente inteligente para la gestión de incidentes. Puedo ayudarte a registrar, analizar y gestionar incidentes de seguridad.</p>
+            <div class="agent-feature-grid">
+                <a href="{{ url_for('pages.formulario_incidente') }}" class="agent-feature">
+                    <span class="agent-feature-icon"><i class="fa-solid fa-pencil"></i></span>
+                    <div class="agent-feature-content">
+                        <h3>Registrar incidente</h3>
+                        <p>Describe lo ocurrido en lenguaje natural y registra la información del incidente.</p>
+                    </div>
+                </a>
+                <div class="agent-feature">
+                    <span class="agent-feature-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <div class="agent-feature-content">
+                        <h3>Analizar incidente</h3>
+                        <p>Evalúa la información, identifica posibles riesgos y datos personales afectados.</p>
+                    </div>
+                </div>
+                <div class="agent-feature">
+                    <span class="agent-feature-icon"><i class="fa-solid fa-layer-group"></i></span>
+                    <div class="agent-feature-content">
+                        <h3>Recomendar acciones</h3>
+                        <p>Propone medidas de contención, investigación, corrección y prevención.</p>
+                    </div>
+                </div>
+            </div>
+            <form class="agent-analysis-form" method="GET" action="{{ url_for('pages.analisis_incidente') }}">
+                <div class="agent-input-area">
+                    <i class="fa-regular fa-comment-dots"></i>
+                    <input type="text" id="agentMessage" name="descripcion" placeholder="Describe lo ocurrido..." required>
+                </div>
+                <div class="agent-actions">
+                    <button type="submit" class="btn-agent-primary">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Analizar con IA
+                    </button>
+                    <button type="button" id="open-agent-chat" class="btn-agent-secondary">
+                        <i class="fa-regular fa-comment-dots"></i> Conversar con el agente
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+<section class="dashboard-summary">
+    <article class="summary-card">
+        <div class="summary-card-icon"><i class="fa-regular fa-folder"></i></div>
+        <div class="summary-card-info">
+            <span class="summary-card-label">Total de incidentes</span>
+            <strong id="total-incidentes">0</strong>
+        </div>
+        <i class="fa-solid fa-chart-simple summary-trend"></i>
+    </article>
+    <article class="summary-card">
+        <div class="summary-card-icon"><i class="fa-regular fa-file-lines"></i></div>
+        <div class="summary-card-info">
+            <span class="summary-card-label">Registrados</span>
+            <strong id="total-registrados">0</strong>
+        </div>
+    </article>
+    <article class="summary-card">
+        <div class="summary-card-icon"><i class="fa-regular fa-clock"></i></div>
+        <div class="summary-card-info">
+            <span class="summary-card-label">En evaluación</span>
+            <strong id="total-evaluacion">0</strong>
+        </div>
+    </article>
+    <article class="summary-card">
+        <div class="summary-card-icon"><i class="fa-regular fa-circle-check"></i></div>
+        <div class="summary-card-info">
+            <span class="summary-card-label">Cerrados</span>
+            <strong id="total-cerrados">0</strong>
+        </div>
+    </article>
+</section>
+    <section class="incident-list-section">
+        <div class="incident-list-heading">
+            <div>
+                <h2><i class="fa-solid fa-list-check"></i> Lista de incidentes</h2>
+            </div>
+        </div>
+        {% include 'partials/tabla_incidentes.html' %}
+    </section>
+</div>
+{% include 'chat_agente.html' %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat_agente.js') }}"></script>
+<script src="{{ url_for('static', filename='js/lista_incidentes.js') }}"></script>
+{% endblock %}

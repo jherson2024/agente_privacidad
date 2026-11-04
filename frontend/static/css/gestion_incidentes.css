@@ -1,0 +1,119 @@
+
+/* GESTIÓN DE INCIDENTES - UNSA */
+.gestion-header {
+    margin-bottom: 28px;
+}
+.gestion-header h1 {
+    margin: 0;
+    color: #172554;
+    font-size: 28px;
+}
+.gestion-header p {
+    margin: 8px 0 0;
+    color: #64748b;
+    font-size: 14px;
+}
+.gestion-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+}
+.gestion-card {
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+.gestion-card h2 {
+    margin: 0 0 10px;
+    color: #172554;
+    font-size: 18px;
+}
+.gestion-card p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+.gestion-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.gestion-form label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+.gestion-form textarea {
+    width: 100%;
+    min-height: 190px;
+    padding: 14px;
+    resize: vertical;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    color: #1e293b;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.6;
+}
+.gestion-form textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+.gestion-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.gestion-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 7px;
+    background: #1d4ed8;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+.gestion-btn:hover {
+    background: #1e40af;
+}
+.gestion-btn.secondary {
+    background: #ffffff;
+    color: #1d4ed8;
+    border: 1px solid #1d4ed8;
+}
+.gestion-btn.secondary:hover {
+    background: #eff6ff;
+}
+.gestion-help {
+    padding: 14px;
+    border-left: 4px solid #2563eb;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 13px;
+    line-height: 1.5;
+}
+@media (max-width: 600px) {
+    .gestion-header h1 {
+        font-size: 23px;
+    }
+    .gestion-card {
+        padding: 17px;
+    }
+    .gestion-actions {
+        flex-direction: column;
+    }
+    .gestion-btn {
+        width: 100%;
+    }
+}

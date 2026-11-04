@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block title %}Análisis del incidente | UNSA{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analisis_incidente.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chat_agente.css') }}">
+{% endblock %}
+{% block content %}
+<div class="incident-analysis-container"
+     id="analysis-container"
+     data-procesando="{{ 'true' if procesando else 'false' }}"
+     data-descripcion="{{ descripcion|e }}"
+     data-url="{{ url_for('pages.procesar_analisis_incidente') }}">
+    <header class="analysis-header">
+        <div>
+            <h1>Análisis del incidente con IA</h1>
+            <p>Revisa la información identificada y las recomendaciones generadas por el agente.</p>
+        </div>
+        <a href="{{ url_for('pages.panel_principal') }}" class="btn-back">← Volver a gestión</a>
+    </header>
+    <!-- Animación de espera -->
+    <div id="analysis-loading" class="analysis-loading" {% if not procesando %}hidden{% endif %}>
+        <div class="analysis-spinner"></div>
+        <h2>Analizando incidente con IA<span class="loading-dots"></span></h2>
+        <p>La inteligencia artificial está examinando el incidente y consultando los documentos de referencia. Este proceso puede tardar unos minutos.</p>
+    </div>
+    <!-- Mensaje de error o tiempo agotado -->
+    <div id="analysis-error" class="analysis-error" {% if not error %}hidden{% endif %}>
+        {{ error or '' }}
+    </div>
+    <section class="analysis-summary-card">
+        <div class="analysis-summary-heading">
+            <div class="analysis-icon">✦</div>
+            <div>
+                <h2>Resultado del análisis</h2>
+                <p>El agente ha procesado la descripción proporcionada y ha identificado la siguiente información.</p>
+            </div>
+        </div>
+        <div class="analysis-summary-content">
+            <p id="analysis-summary">
+                {{ analisis.resumen if analisis and analisis.resumen else 'El resumen aparecerá aquí cuando finalice el análisis.' }}
+            </p>
+        </div>
+    </section>
+    <section class="analysis-section">
+        <div class="analysis-section-heading">
+            <h2>Información identificada</h2>
+            <p>Datos extraídos de la descripción del incidente.</p>
+        </div>
+        <div class="analysis-data-grid">
+            <article class="analysis-data-item">
+                <span class="data-label">Título propuesto</span>
+                <p id="analysis-title">{{ analisis.title if analisis and analisis.title else 'No identificado' }}</p>
+            </article>
+            <article class="analysis-data-item">
+                <span class="data-label">Tipo de incidente</span>
+                <p id="analysis-type">{{ analisis.incident_type if analisis and analisis.incident_type else 'No identificado' }}</p>
+            </article>
+            <article class="analysis-data-item">
+                <span class="data-label">Fecha del incidente</span>
+                <p id="analysis-date">{{ analisis.incident_date if analisis and analisis.incident_date else 'No identificada' }}</p>
+            </article>
+            <article class="analysis-data-item">
+                <span class="data-label">Gravedad sugerida</span>
+                <p id="analysis-severity">{{ analisis.severity if analisis and analisis.severity else 'Por determinar' }}</p>
+            </article>
+            <article class="analysis-data-item">
+                <span class="data-label">Impacto sugerido</span>
+                <p id="analysis-impact">{{ analisis.impact if analisis and analisis.impact else 'Por determinar' }}</p>
+            </article>
+            <article class="analysis-data-item">
+                <span class="data-label">Datos personales involucrados</span>
+                <p id="analysis-personal-data">{{ analisis.personal_data if analisis and analisis.personal_data is defined else 'Por determinar' }}</p>
+            </article>
+            <article class="analysis-data-item analysis-data-full">
+                <span class="data-label">Descripción identificada</span>
+                <p id="analysis-description">{{ analisis.description if analisis and analisis.description else descripcion or 'No hay descripción disponible.' }}</p>
+            </article>
+        </div>
+        <small class="analysis-disclaimer">Los valores propuestos por la IA son orientativos y deben ser revisados y confirmados por el usuario.</small>
+    </section>
+    <section class="analysis-section analysis-pending-section">
+        <div class="analysis-section-heading">
+            <h2>Información pendiente</h2>
+            <p>Datos que necesitan ser confirmados o completados.</p>
+        </div>
+        <ul class="pending-list" id="analysis-pending">
+            {% for pendiente in analisis.pendientes or [] %}
+            <li>{{ pendiente }}</li>
+            {% else %}
+            <li>No se han identificado datos pendientes.</li>
+            {% endfor %}
+        </ul>
+    </section>
+    <section class="analysis-section">
+        <div class="analysis-section-heading">
+            <h2>Recomendaciones del agente</h2>
+            <p>Medidas sugeridas para atender el incidente.</p>
+        </div>
+        <ul class="recommendations-list" id="analysis-recommendations">
+            {% for recomendacion in analisis.recomendaciones or [] %}
+            <li>{{ recomendacion }}</li>
+            {% else %}
+            <li>No se han generado recomendaciones todavía.</li>
+            {% endfor %}
+        </ul>
+        <small class="analysis-disclaimer">Las recomendaciones no se ejecutan automáticamente. Deben ser evaluadas y aprobadas por el usuario.</small>
+    </section>
+    <section class="analysis-section">
+        <div class="analysis-section-heading">
+            <h2>Fundamento documental</h2>
+            <p>Documentos recuperados por el sistema RAG que respaldan las recomendaciones.</p>
+        </div>
+        <div class="analysis-data-grid" id="analysis-foundation">
+            {% for fundamento in fundamento_documental or [] %}
+            <article class="analysis-data-item">
+                <span class="data-label">Acción recomendada</span>
+                <p>{{ fundamento.accion or 'No especificada' }}</p>
+                <span class="data-label">Documento</span>
+                <p>{{ fundamento.documento or 'No identificado' }}</p>
+                <span class="data-label">Apartado</span>
+                <p>{{ fundamento.apartado or 'No identificado' }}</p>
+                <span class="data-label">Página</span>
+                <p>{{ fundamento.pagina if fundamento.pagina is not none else 'No indicada' }}</p>
+                <span class="data-label">Justificación</span>
+                <p>{{ fundamento.justificacion or 'Sin justificación disponible' }}</p>
+            </article>
+            {% else %}
+            <p class="analysis-empty-message">No se ha recibido fundamento documental todavía.</p>
+            {% endfor %}
+        </div>
+    </section>
+    <section class="analysis-actions">
+        <a href="{{ url_for('pages.formulario_incidente') }}" class="btn-primary">Revisar y completar formulario</a>
+        <button type="button" id="open-agent-chat" class="btn-secondary">✦ Conversar con el agente</button>
+        <a href="{{ url_for('pages.panel_principal') }}" class="btn-cancel">Descartar análisis</a>
+    </section>
+</div>
+{% include 'chat_agente.html' %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat_agente.js') }}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    const container = document.getElementById("analysis-container");
+    if (!container || container.dataset.procesando !== "true") return;
+    const loading = document.getElementById("analysis-loading");
+    const errorBox = document.getElementById("analysis-error");
+    const descripcion = container.dataset.descripcion;
+    const mostrar = (id, valor, defecto = "No identificado") => {
+        const elemento = document.getElementById(id);
+        if (elemento) elemento.textContent = valor ?? defecto;
+    };
+    const crearLista = (id, elementos, defecto) => {
+        const lista = document.getElementById(id);
+        if (!lista) return;
+        lista.replaceChildren();
+        if (!Array.isArray(elementos) || !elementos.length) {
+            const li = document.createElement("li");
+            li.textContent = defecto;
+            lista.appendChild(li);
+            return;
+        }
+        elementos.forEach(texto => {
+            const li = document.createElement("li");
+            li.textContent = typeof texto === "string" ? texto : JSON.stringify(texto);
+            lista.appendChild(li);
+        });
+    };
+    try {
+        const respuesta = await fetch(container.dataset.url, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({descripcion})
+        });
+        const resultado = await respuesta.json();
+        if (!respuesta.ok) {
+            const error = new Error(resultado.error || "No se pudo completar el análisis.");
+            error.timeout = resultado.timeout === true || respuesta.status === 504;
+            throw error;
+        }
+        const a = resultado.analisis || {};
+        mostrar("analysis-summary", a.resumen, "No se generó un resumen.");
+        mostrar("analysis-title", a.title);
+        mostrar("analysis-type", a.incident_type);
+        mostrar("analysis-date", a.incident_date, "No identificada");
+        mostrar("analysis-severity", a.severity, "Por determinar");
+        mostrar("analysis-impact", a.impact, "Por determinar");
+        mostrar("analysis-personal-data", a.personal_data, "Por determinar");
+        mostrar("analysis-description", a.description || descripcion, "No hay descripción disponible.");
+        crearLista("analysis-pending", a.pendientes, "No se identificaron datos pendientes.");
+        crearLista("analysis-recommendations", a.recomendaciones, "No se generaron recomendaciones.");
+        const foundation = document.getElementById("analysis-foundation");
+        if (foundation) {
+            foundation.replaceChildren();
+            (resultado.fundamento_documental || []).forEach(item => {
+                const article = document.createElement("article");
+                article.className = "analysis-data-item";
+                [
+                    ["Acción recomendada", item.accion],
+                    ["Documento", item.documento],
+                    ["Apartado", item.apartado],
+                    ["Página", item.pagina],
+                    ["Justificación", item.justificacion]
+                ].forEach(([label, value]) => {
+                    const span = document.createElement("span");
+                    span.className = "data-label";
+                    span.textContent = label;
+                    const p = document.createElement("p");
+                    p.textContent = value ?? "No indicado";
+                    article.append(span, p);
+                });
+                foundation.appendChild(article);
+            });
+            if (!foundation.children.length) {
+                const p = document.createElement("p");
+                p.className = "analysis-empty-message";
+                p.textContent = "No se recibió fundamento documental.";
+                foundation.appendChild(p);
+            }
+        }
+        loading.hidden = true;
+    } catch (error) {
+        loading.hidden = true;
+        errorBox.hidden = false;
+        errorBox.textContent = error.timeout
+            ? "¡EL TIEMPO DE ESPERA DE LA IA HA EXPIRADO! Ollama no respondió dentro del tiempo permitido. Intenta nuevamente."
+            : error.message;
+        errorBox.classList.toggle("timeout-error", error.timeout === true);
+    }
+});
+</script>
+{% endblock %}

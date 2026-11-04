@@ -1,0 +1,49 @@
+/* ANALISIS DE INCIDENTES - UNSA */
+.incident-analysis-container{width:100%;max-width:1600px;margin:0 auto;padding:5px 8px;font-family:Arial,sans-serif;color:#000}
+.incident-analysis-container *{box-sizing:border-box}
+.analysis-header{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 5px}
+.analysis-header h1{margin:0;color:#800020;font-size:24px}
+.analysis-header p{margin:2px 0 0;color:#000;font-size:16px}
+.btn-back{padding:5px 9px;border:1px solid #800020;border-radius:4px;color:#800020;text-decoration:none;font-size:15px}
+.analysis-summary-card,.analysis-section{padding:8px;margin:0 0 5px;background:#fff;border:1px solid #ddd;border-radius:5px}
+.analysis-summary-heading{display:flex;align-items:center;gap:6px;margin:0 0 5px}
+.analysis-icon{display:flex;align-items:center;justify-content:center;width:30px;height:30px;flex-shrink:0;background:#f5e9ed;border-radius:4px;color:#800020;font-size:19px}
+.analysis-summary-heading h2,.analysis-section-heading h2{margin:0;color:#800020;font-size:17px}
+.analysis-summary-heading p,.analysis-section-heading p{margin:1px 0 0;color:#000;font-size:15px}
+.analysis-summary-content{padding:6px 8px;background:#f8f3f5;border-left:3px solid #800020}
+.analysis-summary-content p{margin:0;color:#000;font-size:16px;line-height:1.35}
+.analysis-section-heading{margin:0 0 5px}
+.analysis-data-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.analysis-data-item{min-width:0;padding:6px;border:1px solid #e2dce0;border-radius:4px;background:#fafafa}
+.analysis-data-item .data-label{display:block;margin:0 0 2px;color:#800020;font-size:15px;font-weight:700}
+.analysis-data-item p{margin:0;color:#000;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.analysis-data-full{grid-column:1/-1}
+.analysis-disclaimer{display:block;margin:3px 0 0;color:#444;font-size:13px}
+.analysis-pending-section{border-left:3px solid #b7791f}
+.pending-list,.recommendations-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin:0;padding-left:18px;color:#000;font-size:15px;line-height:1.35}
+.pending-list li,.recommendations-list li{margin:0}
+.analysis-empty-message{margin:0;padding:5px;background:#fafafa;border:1px dashed #ccc;color:#000;font-size:15px}
+.analysis-actions{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 0}
+.analysis-actions a,.analysis-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:5px 10px;border:1px solid #800020;border-radius:4px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn-primary{background:#800020;color:#fff}
+.btn-primary:hover{background:#600018}
+.btn-secondary{background:#fff;color:#800020}
+.btn-secondary:hover{background:#f5e9ed}
+.btn-cancel{background:#eee;color:#000;border-color:#ccc!important}
+
+/* ANIMACION DE ESPERA DE IA */
+.analysis-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;padding:20px 12px;margin:5px 0;border:1px solid #e2dce0;border-radius:5px;background:#f8f3f5;text-align:center}
+.analysis-loading[hidden],.analysis-error[hidden]{display:none}
+.analysis-spinner{width:48px;height:48px;border:5px solid #ead5dc;border-top-color:#800020;border-radius:50%;animation:analysis-spin .8s linear infinite;margin:0 auto 12px}
+.analysis-loading h2{margin:0 0 5px;color:#800020;font-size:19px}
+.analysis-loading p{max-width:500px;margin:0;color:#333;font-size:14px;line-height:1.4}
+.loading-dots::after{content:"";animation:loading-dots 1.5s steps(4,end) infinite}
+@keyframes analysis-spin{to{transform:rotate(360deg)}}
+@keyframes loading-dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+/* ERROR Y TIEMPO DE ESPERA AGOTADO */
+.analysis-error{margin:8px 0;padding:12px;border:2px solid #dc2626;border-radius:5px;background:#fef2f2;color:#b91c1c;font-size:17px;font-weight:800;text-align:center;line-height:1.4}
+.analysis-error.timeout-error{padding:22px 12px;border:3px solid #dc2626;background:#fee2e2;color:#991b1b;font-size:clamp(21px,3vw,30px);font-weight:900;text-transform:uppercase;box-shadow:0 2px 8px rgba(220,38,38,.15)}
+
+@media(max-width:900px){.analysis-data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.analysis-header{align-items:flex-start;flex-direction:column}.analysis-data-grid,.pending-list,.recommendations-list{grid-template-columns:1fr}.analysis-data-full{grid-column:auto}.analysis-actions{flex-direction:column}.analysis-actions a,.analysis-actions button{width:100%}.analysis-loading{min-height:150px}}
