@@ -1,0 +1,193 @@
+<<< INICIO DEL FRAGMENTO >>>
+ID: ISO27701_6.1.2
+DOCUMENTO: ISO/IEC 27701:2025
+SECCION: 6.1.2
+TITULO: Evaluación de riesgos de privacidad
+TIPO: Requisito normativo
+La organización debe definir y aplicar un proceso de evaluación de riesgos de privacidad que:
+a) Establezca y mantenga criterios de riesgo de privacidad que incluyan:
+1) Los criterios de aceptación de riesgos; y
+2) Los criterios para realizar evaluaciones de riesgos de privacidad.
+b) Garantice que las evaluaciones repetidas de riesgos de privacidad produzcan resultados consistentes, válidos y comparables.
+c) Identifique los riesgos de privacidad:
+1) Asociados con la protección de la privacidad y los riesgos de seguridad de la información dentro del alcance del Sistema de Gestión de Información de Privacidad (PIMS); y
+2) Que identifiquen a los propietarios de los riesgos.
+d) Analice los riesgos de privacidad que:
+1) Evalúen las posibles consecuencias para la organización y para los titulares de datos personales (PII), en caso de que se materialicen los riesgos identificados en el apartado c), punto 1;
+2) Evalúen la probabilidad realista de que ocurran los riesgos identificados en el apartado c), punto 1; y
+3) Determinen los niveles de riesgo.
+e) Evalúe los riesgos de privacidad que:
+1) Comparen los resultados del análisis de riesgos con los criterios de riesgo establecidos en el apartado a); y
+2) Prioricen los riesgos analizados para su tratamiento.
+La organización debe conservar información documentada sobre el proceso de evaluación de riesgos de privacidad.
+NOTA: Para obtener más información sobre el proceso de evaluación de riesgos de privacidad, consultar la norma ISO/IEC 27557.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: ISO27701_6.1.3
+DOCUMENTO: ISO/IEC 27701:2025
+SECCION: 6.1.3
+TITULO: Tratamiento de riesgos de privacidad
+TIPO: Requisito normativo
+La organización debe definir y aplicar un proceso de tratamiento de riesgos de privacidad para tratar los riesgos relacionados con el tratamiento de datos personales (PII), incluidos los riesgos para los titulares de datos personales y los relacionados con la seguridad de los datos personales, mediante:
+a) La selección de opciones adecuadas para el tratamiento de riesgos de privacidad, teniendo en cuenta los resultados de la evaluación de riesgos.
+b) La determinación de todos los controles necesarios para implementar las opciones de tratamiento de riesgos de privacidad seleccionadas.
+NOTA 1: Las organizaciones pueden diseñar los controles según sea necesario o identificarlos a partir de cualquier fuente.
+c) La identificación y documentación del programa de seguridad de la información implementado por la organización, incluidos los controles de seguridad apropiados.
+Como mínimo, el programa de seguridad de la información debería abordar los siguientes aspectos:
+- Gestión de riesgos de seguridad de la información.
+- Políticas de seguridad de la información.
+- Organización de la seguridad de la información.
+- Seguridad de los recursos humanos.
+- Gestión de activos.
+- Control de acceso.
+- Seguridad de las operaciones.
+- Gestión de la seguridad de las redes.
+- Seguridad en el desarrollo.
+- Gestión de proveedores.
+- Gestión de incidentes.
+- Continuidad de la seguridad de la información.
+- Revisiones de seguridad de la información.
+- Criptografía.
+- Seguridad física y ambiental.
+NOTA 2: La norma ISO/IEC 27002 proporciona una lista de posibles controles de seguridad de la información. Si el programa de seguridad de la información se basa en la norma ISO/IEC 27001, puede consultarse la ISO/IEC 27002 para garantizar que no se omita ningún control de seguridad de la información necesario.
+d) La comparación de los controles determinados en los apartados b) y c) con los incluidos en el Anexo A, y la verificación de que no se haya omitido ningún control necesario.
+NOTA 3: El Anexo A contiene una lista de posibles controles de privacidad. Puede consultarse para garantizar que no se omita ningún control de privacidad necesario.
+NOTA 4: Los controles de privacidad enumerados en el Anexo A no son exhaustivos y pueden incluirse controles de privacidad adicionales si fuera necesario.
+NOTA 5: Las organizaciones pueden abordar la seguridad de la información y la privacidad de manera integrada al considerar la seguridad del tratamiento de datos personales, por ejemplo, combinando las evaluaciones de riesgos de seguridad de la información y de privacidad, o tratándolas por separado, pero reconociendo sus áreas de superposición.
+e) La elaboración de una Declaración de Aplicabilidad que incluya:
+- Los controles necesarios [véanse los apartados b), c) y d)].
+- La justificación de su inclusión.
+- Si los controles necesarios están implementados o no.
+- La justificación para excluir cualquiera de los controles del Anexo A.
+No es necesario incluir todos los controles enumerados en el Anexo A. Por ejemplo, pueden excluirse controles si la evaluación de riesgos determina que no son necesarios o si no están contemplados por los requisitos legales aplicables —o están sujetos a excepciones en virtud de estos—, incluidos aquellos aplicables al titular de los datos personales.
+f) La formulación de un plan de tratamiento de riesgos de privacidad.
+g) La obtención de la aprobación del plan de tratamiento de riesgos de privacidad por parte de los propietarios de los riesgos de privacidad, así como de su aceptación de los riesgos residuales de privacidad.
+h) La consideración de las orientaciones del Anexo B para la implementación de los controles determinados en los apartados b) y c).
+La organización debe conservar información documentada sobre el proceso de tratamiento de riesgos de privacidad.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: ISO27701_A.3.11
+DOCUMENTO: ISO/IEC 27701:2025
+SECCION: A.3.11
+TITULO: Planificación y preparación para la gestión de incidentes de seguridad de la información
+TIPO: Control de privacidad
+La organización debe planificar y prepararse para gestionar los incidentes de seguridad de la información relacionados con el tratamiento de datos personales (PII), mediante la definición, el establecimiento y la comunicación de los procesos, roles y responsabilidades para la gestión de incidentes.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: ISO27701_A.3.12
+DOCUMENTO: ISO/IEC 27701:2025
+SECCION: A.3.12
+TITULO: Respuesta ante incidentes de seguridad de la información
+TIPO: Control de privacidad
+Las respuestas a los incidentes de seguridad de la información relacionados con el tratamiento de datos personales (PII) deben realizarse de acuerdo con los procedimientos documentados.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: ISO27701_B.3.11
+DOCUMENTO: ISO/IEC 27701:2025
+SECCION: B.3.11
+TITULO: Planificación y preparación para la gestión de incidentes de seguridad de la información
+TIPO: Orientación para la implementación
+CONTROL
+La organización debería planificar y prepararse para gestionar los incidentes de seguridad de la información relacionados con el tratamiento de datos personales (PII), mediante la definición, el establecimiento y la comunicación de los procesos, roles y responsabilidades para la gestión de incidentes.
+ORIENTACIÓN PARA LA IMPLEMENTACIÓN
+Como parte del proceso general de gestión de incidentes de seguridad de la información, la organización debería establecer responsabilidades y procedimientos para identificar y registrar las brechas de datos personales (PII). Además, la organización debería establecer responsabilidades y procedimientos relacionados con la notificación de las brechas de datos personales a las partes pertinentes (incluido el momento en que deben realizarse dichas notificaciones) y la comunicación a las autoridades, teniendo en cuenta los requisitos legales aplicables.
+Algunas jurisdicciones establecen regulaciones específicas sobre la respuesta ante brechas, incluida su notificación. Las organizaciones que operan en estas jurisdicciones deberían asegurarse de conocer dichas regulaciones y documentar cómo las cumplen.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: ISO27701_B.3.12
+DOCUMENTO: ISO/IEC 27701:2025
+SECCION: B.3.12
+TITULO: Respuesta ante incidentes de seguridad de la información
+TIPO: Orientación para la implementación
+CONTROL
+Las respuestas a los incidentes de seguridad de la información relacionados con el tratamiento de datos personales (PII) deberían realizarse de acuerdo con los procedimientos documentados.
+ORIENTACIÓN PARA LA IMPLEMENTACIÓN PARA RESPONSABLES DEL TRATAMIENTO DE DATOS PERSONALES (PII)
+Un incidente que involucre datos personales debería dar lugar a una revisión por parte de la organización, como parte de su proceso de gestión de incidentes de seguridad de la información, para determinar si se ha producido una brecha que involucre datos personales y que requiera una respuesta. Un evento no necesariamente da lugar a dicha revisión.
+NOTA 1: Un evento de seguridad de la información no necesariamente provoca un acceso no autorizado real, ni una probabilidad significativa de que este ocurra, a los datos personales o a cualquiera de los equipos o instalaciones de la organización donde se almacenen dichos datos. Estos eventos pueden incluir, entre otros, pings y otros ataques de difusión dirigidos a cortafuegos o servidores perimetrales, escaneos de puertos, intentos fallidos de inicio de sesión, ataques de denegación de servicio e interceptación de paquetes.
+Cuando se haya producido una brecha de datos personales, los procedimientos de respuesta deberían incluir las notificaciones y los registros pertinentes.
+Algunas jurisdicciones definen los casos en los que la brecha debe notificarse a la autoridad de supervisión pertinente y aquellos en los que debe notificarse a los titulares de los datos personales.
+Las notificaciones deberían ser claras.
+NOTA 2: Una notificación puede contener detalles como:
+a) Un punto de contacto donde se pueda obtener más información.
+b) Una descripción de la brecha y sus posibles consecuencias.
+c) Una descripción de la brecha, incluido el número de personas afectadas y el número de registros comprometidos.
+d) Las medidas adoptadas o previstas.
+NOTA 3: La serie ISO/IEC 27035 contiene información sobre la gestión de incidentes de seguridad.
+Cuando se haya producido una brecha que involucre datos personales, debería mantenerse un registro con información suficiente para elaborar un informe con fines regulatorios o forenses, que incluya, por ejemplo:
+- Una descripción del incidente.
+- El período de tiempo en que ocurrió.
+- Las consecuencias del incidente.
+- El nombre de la persona que lo reportó.
+- A quién se reportó el incidente.
+- Las medidas adoptadas para resolver el incidente, incluida la persona responsable y los datos recuperados.
+- El hecho de que el incidente haya provocado la indisponibilidad, pérdida, divulgación o alteración de datos personales.
+En caso de que se haya producido una brecha que involucre datos personales, el registro también debería incluir una descripción de los datos personales comprometidos, si se conocen. Si se realizaron notificaciones, también deberían registrarse las medidas adoptadas para notificar a los titulares de los datos personales, a las entidades reguladoras o a los clientes.
+ORIENTACIÓN PARA LA IMPLEMENTACIÓN PARA ENCARGADOS DEL TRATAMIENTO DE DATOS PERSONALES (PII)
+Las disposiciones relativas a la notificación de una brecha que involucre datos personales deberían formar parte del contrato entre la organización y el cliente. El contrato debería especificar cómo proporcionará la organización la información necesaria para que el cliente cumpla con su obligación de notificar a las autoridades pertinentes. Esta obligación de notificación no se extiende a una brecha causada por el cliente o por el titular de los datos personales, ni a aquella que ocurra en componentes del sistema bajo su responsabilidad. El contrato también debería definir los plazos de respuesta previstos y los establecidos externamente para realizar las notificaciones.
+En algunas jurisdicciones, el encargado del tratamiento debería notificar al responsable del tratamiento la existencia de una brecha sin demora indebida (es decir, tan pronto como sea descubierta), para que el responsable pueda adoptar las medidas apropiadas.
+Cuando se haya producido una brecha que involucre datos personales, debería mantenerse un registro con información suficiente para elaborar un informe con fines regulatorios o forenses, que incluya, por ejemplo:
+- Una descripción del incidente.
+- El período de tiempo en que ocurrió.
+- Las consecuencias del incidente.
+- El nombre de la persona que lo reportó.
+- A quién se reportó el incidente.
+- Las medidas adoptadas para resolver el incidente, incluida la persona responsable y los datos recuperados.
+- El hecho de que el incidente haya provocado la indisponibilidad, pérdida, divulgación o alteración de datos personales.
+En caso de que se haya producido una brecha que involucre datos personales, el registro también debería incluir una descripción de los datos personales comprometidos, si se conocen; y, si se realizaron notificaciones, las medidas adoptadas para notificar al cliente o a las entidades reguladoras.
+En algunas jurisdicciones, los requisitos legales aplicables pueden exigir que la organización notifique directamente a las autoridades reguladoras competentes (por ejemplo, a una autoridad de protección de datos personales) sobre una brecha que involucre datos personales.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: ISO27701_A.3.13
+DOCUMENTO: ISO/IEC 27701:2025
+SECCION: A.3.13
+TITULO: Requisitos legales, reglamentarios y contractuales
+TIPO: Control de privacidad
+Los requisitos legales, reglamentarios y contractuales relacionados con la seguridad de la información en el tratamiento de datos personales (PII), así como el enfoque de la organización para cumplir con dichos requisitos, deben documentarse y mantenerse actualizados.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: ISO27701_A.3.14
+DOCUMENTO: ISO/IEC 27701:2025
+SECCION: A.3.14
+TITULO: Protección de registros
+TIPO: Control de privacidad
+Los registros relacionados con el tratamiento de datos personales (PII) deben protegerse contra la pérdida, destrucción, falsificación, acceso no autorizado y divulgación no autorizada.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: ISO27701_A.3.15
+DOCUMENTO: ISO/IEC 27701:2025
+SECCION: A.3.15
+TITULO: Registro de eventos (Logging)
+TIPO: Control de privacidad
+Se deben generar, almacenar, proteger y analizar registros que documenten las actividades, excepciones, fallos y otros eventos relevantes relacionados con el tratamiento de datos personales (PII).
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: ISO27701_10.2
+DOCUMENTO: ISO/IEC 27701:2025
+SECCION: 10.2
+TITULO: No conformidad y acción correctiva
+TIPO: Requisito normativo
+Cuando se produzca una no conformidad, la organización debe:
+a) Reaccionar ante la no conformidad y, según corresponda:
+- Adoptar medidas para controlarla y corregirla.
+- Afrontar sus consecuencias.
+b) Evaluar la necesidad de adoptar acciones para eliminar las causas de la no conformidad, con el fin de evitar que vuelva a ocurrir o que se produzca en otro lugar, mediante:
+- La revisión de la no conformidad.
+- La determinación de las causas de la no conformidad.
+- La determinación de si existen no conformidades similares o si podrían producirse.
+c) Implementar las acciones necesarias.
+d) Revisar la eficacia de las acciones correctivas adoptadas.
+e) Realizar cambios en el Sistema de Gestión de Información de Privacidad (PIMS), si fuera necesario.
+Las acciones correctivas deben ser apropiadas a los efectos de las no conformidades encontradas.
+La información documentada debe estar disponible como evidencia de:
+- La naturaleza de las no conformidades y de cualquier acción posterior adoptada.
+- Los resultados de las acciones correctivas.
+<<< FIN DEL FRAGMENTO >>>

@@ -1,0 +1,79 @@
+<<< INICIO DEL FRAGMENTO >>>
+ID: UNSA_POLITICA_CHUNK_01
+DOCUMENTO: Política de Privacidad de la UNSA
+SECCION: Finalidades de sus datos personales
+TITULO: Datos personales de estudiantes, egresados y postulantes
+TIPO: Política institucional
+Si es usted estudiante de pregrado o posgrado de la UNSA, su información será almacenada en los bancos de datos de “Estudiantes”, “Usuarios de Biblioteca”, “Grados y Títulos” y “Convenios, Becas y Pasantías”. Sus datos personales serán utilizados para las siguientes finalidades: i) La gestión académica; ii) La prestación y ofrecimiento de servicios educativos, culturales y deportivos, o por terceros con los que se hubiera suscrito un convenio o contrato, para lo cual se podrá compartir su información exclusivamente para las finalidades aquí descritas; iii) El mantenimiento del registro de estudiantes; iv) La evaluación de su situación socioeconómica y la de su familia, como parte de los procesos destinados a determinar el acceso al comedor universitario, internet u otros beneficios de apoyo social; v) La realización de encuestas; vi) La atención de servicios de salud y evaluaciones, para lo cual se podrá compartir su información con terceros con los que se hubiera suscrito un convenio, exclusivamente para dicho fin; vii) La obtención de grados académicos y títulos profesionales; viii) La atención de requerimientos de información de entidades públicas; y ix) El cumplimiento de cualquier finalidad conexa con su relación como alumno.
+Si es egresado o graduado de la UNSA, su información será almacenada en los bancos de datos de “Egresados”, “Usuarios de Biblioteca” y “Grados y Títulos”. Sus datos personales serán utilizados para las siguientes finalidades: i) La gestión académica; ii) La prestación y ofrecimiento de servicios educativos, culturales y deportivos, o por terceros con los que se hubiera suscrito un convenio o contrato, para lo cual se podrá compartir su información exclusivamente para las finalidades aquí descritas; iii) El mantenimiento del registro de egresados o graduados; iv) La evaluación de su situación socioeconómica y la de su familia, como parte de los procesos destinados a determinar el acceso al comedor universitario, internet u otros beneficios de apoyo social; v) La realización de encuestas; vi) La obtención de grados académicos y títulos profesionales; vii) El mantenimiento del contacto e invitación para afiliarse a las asociaciones respectivas; viii) La atención de requerimientos de información de entidades públicas; y x) El cumplimiento de cualquier finalidad conexa con su relación como egresado o graduado.
+Si es postulante de pregrado o posgrado en la UNSA, su información será almacenada en el banco de datos de “Postulantes”. Sus datos personales serán utilizados para las siguientes finalidades: i) La atención de su postulación; ii) La gestión de consultas y reclamos; iii) El mantenimiento de un registro de postulantes; iv) La gestión de cobranza de derechos académicos de postulación; v) La publicación de los resultados de su postulación; vi) La consulta, por parte de las autoridades de la institución, de los resultados de su participación en el proceso de admisión; vii) La realización de encuestas; y ix) El cumplimiento de cualquier finalidad conexa con su postulación a la UNSA.
+Si es postulante de pregrado en la UNSA y ha obtenido una vacante luego del proceso de admisión, sus datos serán utilizados para evaluar su situación socioeconómica y la de su familia, como parte de los procesos destinados a determinar el acceso al comedor universitario, internet u otros beneficios de apoyo social. Para ello, algunos de sus datos podrán ser consultados ante entidades públicas y privadas, o a través de fuentes accesibles al público, con el propósito de validar la veracidad de la información proporcionada.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: UNSA_POLITICA_CHUNK_02
+DOCUMENTO: Política de Privacidad de la UNSA
+SECCION: Finalidades de sus datos personales
+TITULO: Datos personales de docentes y servidores administrativos
+TIPO: Política institucional
+Si usted es docente de la UNSA o realiza actividades de apoyo a la labor docente como jefe de práctica, su información será almacenada en los bancos de datos de “Recursos Humanos”, “Seguridad y Vigilancia” y “Convenios, Becas y Pasantías”. Sus datos personales serán utilizados para: i) Realizar las finalidades listadas para los colaboradores; ii) Realizar encuestas de opinión sobre docentes; iii) Generar accesos para el aula virtual; iv) Atender requerimientos de información de entidades públicas; v) Poner a disposición de la comunidad universitaria el historial de docencia y los resultados de las encuestas de opinión relacionadas con los cursos dictados; vi) Realizar encuestas; vii) Prestar y ofrecer servicios educativos, directamente o por terceros con los que se hubiera suscrito un convenio o contrato, para lo cual se podrá compartir su información exclusivamente para las finalidades descritas; y viii) Cumplir otros fines de índole académica relacionados con la actividad académica y de servicio del docente.
+Cada docente y/o auxiliar contará con un usuario y contraseña de acceso al aula virtual, siendo responsable de su difusión a terceros. Asimismo, las clases desarrolladas a través de este medio podrán ser grabadas por los alumnos y el docente con fines relacionados con el servicio educativo. En caso de que el docente comparta la clase grabada a través de otros canales, sitios web o redes sociales, será responsable por la difusión o filtración de los datos personales de los alumnos, exonerando de cualquier responsabilidad a la UNSA por dicho tratamiento.
+Adicionalmente, se utilizarán datos como nombres y apellidos, correo electrónico, unidad o departamento de la UNSA, teléfono institucional, grados académicos, títulos profesionales, distinciones y premios obtenidos, publicaciones, producciones, investigaciones e historial de docencia, de ser el caso, para difundirlos en el directorio del portal web institucional, en el espacio de información institucional del portal web y a través del buscador de personas del Campus Virtual. Esta información también podrá utilizarse para difundir eventos y cursos de la UNSA en los que participe el docente.
+Si usted es servidor administrativo de la UNSA, su información será almacenada en los bancos de datos de “Recursos Humanos”, “Seguridad y Vigilancia” y “Convenios, Becas y Pasantías”. Sus datos personales serán tratados con las siguientes finalidades: i) Gestión de recursos humanos, que comprende, entre otras actividades, la administración y pago de beneficios laborales, evaluación de desempeño, registro de ingresos y salidas, evaluaciones de salud ocupacional, gestión de Seguridad y Protección en el Trabajo y pago de pensiones; ii) Atender consultas y enviar reportes a terceros sobre sus datos, en cumplimiento de la Ley 27806, Ley de Transparencia y Acceso a la Información Pública; iii) Atender requerimientos de información de entidades públicas; iv) Realizar encuestas; y v) Cumplir cualquier finalidad conexa con su relación laboral con la UNSA.
+Si usted es postulante a una vacante para ser docente en la UNSA, su información será almacenada en el banco de datos de “Recursos Humanos”. Se utilizará la información que remita en su currículum vitae (CV), a través de formularios o mediante el Campus Virtual, para evaluarla en la convocatoria correspondiente y realizar las gestiones necesarias en el marco del proceso de selección en el que participe. Esto incluye, entre otras actividades, la evaluación de aptitudes, pruebas psicológicas y/o por competencias, verificación y cotejo de antecedentes y de los datos proporcionados, así como evaluaciones médicas pre ocupacionales.
+Si participa en una actividad de formación continua en la UNSA, como una segunda especialidad, su información estará almacenada en los bancos de datos de “Estudiantes” y “Seguridad y Vigilancia”. La información se utilizará para: i) Gestionar el proceso de inscripción; ii) Mantener un registro de inscritos; iii) Registrar el ingreso al campus universitario y otros establecimientos de la UNSA; iv) Gestionar el cobro de derechos académicos; v) Publicar los resultados de su inscripción; vi) Expedir certificaciones; vii) Remitir los resultados de su participación, entre otros datos conexos, a las instituciones públicas o privadas involucradas directamente con la actividad respectiva; viii) Invitar a eventos académicos, culturales, deportivos y similares organizados por la UNSA y sus respectivas unidades y centros de enseñanza; ix) Realizar encuestas; y x) Cumplir cualquier finalidad conexa con su participación en las actividades antes mencionadas.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: UNSA_POLITICA_CHUNK_03
+DOCUMENTO: Política de Privacidad de la UNSA
+SECCION: Finalidades de sus datos personales
+TITULO: Bancos de datos personales y seguridad y vigilancia
+TIPO: Política institucional
+La Política de Privacidad identifica los siguientes bancos de datos personales en los apartados relativos a los distintos titulares:
+- “Seguridad y Vigilancia”: contiene datos de las personas que visitan las instalaciones de la UNSA. Estos datos se utilizan para controlar el acceso a las instalaciones, mantener su seguridad y el orden, y cuidar la confidencialidad de la información propiedad de la UNSA.
+- “Estudiantes”.
+- “Usuarios de Biblioteca”.
+- “Grados y Títulos”.
+- “Convenios, Becas y Pasantías”.
+- “Egresados”.
+- “Postulantes”.
+- “Recursos Humanos”.
+- “Proveedores”.
+- “Administrados”.
+La política señala que los datos personales se almacenarán en bancos de datos de titularidad y responsabilidad de la UNSA. En el caso de los visitantes, sus datos se almacenan en el banco de datos “Seguridad y Vigilancia” y pueden utilizarse para controlar el acceso a las instalaciones, mantener la seguridad y el orden, y cuidar la confidencialidad de la información propiedad de la UNSA.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: UNSA_POLITICA_CHUNK_04
+DOCUMENTO: Política de Privacidad de la UNSA
+SECCION: Transferencias de datos personales
+TITULO: Transferencias de datos personales
+TIPO: Política institucional
+La UNSA tratará la información personal directamente para las finalidades mencionadas en la Política de Privacidad y teniendo en cuenta los principios y medidas de seguridad que establece la norma aplicable. La política indica que la UNSA se compromete a no transferir la información personal a terceros sin el consentimiento previo del titular, salvo las excepciones previstas en el artículo 14 de la Ley de Protección de Datos Personales.
+Los datos personales recabados podrán ser transferidos o suministrados a entidades públicas para el ejercicio de sus funciones en el marco de sus competencias y cuando resulte necesario para el cumplimiento de los servicios, trámites, reclamos, denuncias u otros, iniciados o solicitados por el usuario.
+Excepcionalmente, la UNSA podrá compartir esta información con terceros para el desarrollo de determinadas actividades descritas en la política y estrictamente a efectos de cumplirlas. Estos terceros pueden ser entidades financieras, universidades o centros de salud con los cuales existan convenios.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: UNSA_POLITICA_CHUNK_05
+DOCUMENTO: Política de Privacidad de la UNSA
+SECCION: Tratamiento de datos personales de menores de edad
+TITULO: Tratamiento de datos personales de menores de edad
+TIPO: Política institucional
+Si el titular tiene entre 14 y 18 años de edad, independientemente de su condición, sus datos personales de contacto serán recibidos para atender su postulación a una vacante en la UNSA y para gestionar su participación en actividades académicas y no académicas de su interés.
+Si el titular es menor de 14 años, deberá contar con la autorización de sus padres para el registro de su información en el portal de la UNSA o esta deberá ser registrada por sus padres o apoderados debidamente acreditados. Por este motivo, deberá brindar los datos de contacto de estos para obtener su consentimiento.
+Estos datos se utilizarán únicamente para gestionar la participación de los menores en las actividades académicas en las que sean inscritos. Asimismo, con la finalidad de garantizar la salud y seguridad de los menores, se solicitará información respecto a sus alergias.
+Los datos de los padres de familia o apoderados serán almacenados junto con los de los menores de edad con fines de contacto y para mantenerlos informados sobre el desempeño y resultado de sus hijos.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: UNSA_POLITICA_CHUNK_06
+DOCUMENTO: Política de Privacidad de la UNSA
+SECCION: Derechos de los titulares y canales de atención
+TITULO: Derechos de los titulares y canales de atención
+TIPO: Política institucional
+Como titular de datos personales, la persona tiene derecho a que en cualquier momento se le proporcione acceso a sus datos; a rectificarlos o actualizarlos; a cancelarlos, con lo cual se darían de baja en las bases de datos; y a oponerse al tratamiento de sus datos personales (derechos ARCO), así como a ejercer otros derechos previstos en la Ley de Protección de Datos Personales y su Reglamento. Asimismo, puede limitar el uso y divulgación de sus datos o revocar el consentimiento que haya otorgado para su tratamiento.
+Para ejercer alguno de sus derechos, la política indica que la solicitud debe contener nombres y apellidos, petición concreta, domicilio o dirección electrónica para notificaciones, fecha y firma del solicitante, documentos que sustenten la petición cuando corresponda y el pago de la contraprestación, en caso corresponda.
+La política proporciona un formato para facilitar la solicitud y señala como canal de contacto el correo electrónico odp@unsa.edu.pe. También indica que la solicitud puede presentarse presencialmente por Mesa de Partes, ubicada en la calle San Agustín N.º 115, Cercado de Arequipa, dirigida a la oficina de Secretaría General.
+<<< FIN DEL FRAGMENTO >>>

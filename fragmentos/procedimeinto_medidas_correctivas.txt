@@ -1,0 +1,96 @@
+<<< INICIO DEL FRAGMENTO >>>
+ID: UNSA_PIMS_PR002_CHUNK_01
+DOCUMENTO: Procedimiento para Medidas Correctivas del PIMS de la UNSA
+SECCION: 1. Objetivo y alcance
+TITULO: Objetivo y alcance del procedimiento para medidas correctivas
+TIPO: Procedimiento institucional
+El presente procedimiento establece las actividades y responsabilidades para identificar, registrar, evaluar, implementar y verificar correcciones y medidas correctivas ante no conformidades relacionadas con el Sistema de Gestión de Información de Privacidad (PIMS) de la Universidad Nacional de San Agustín de Arequipa (UNSA).
+Se aplica a las actividades y procesos comprendidos dentro del alcance del PIMS. Las no conformidades pueden identificarse durante auditorías, revisiones del PIMS, evaluaciones de cumplimiento, supervisión de procesos o análisis de incidentes de seguridad de la información relacionados con datos personales.
+Cuando se identifiquen incidentes repetitivos o no conformidades comunes entre distintos incidentes, podrá evaluarse la implementación de una medida correctiva de alcance general que atienda las causas identificadas.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: UNSA_PIMS_PR002_CHUNK_02
+DOCUMENTO: Procedimiento para Medidas Correctivas del PIMS de la UNSA
+SECCION: 3.1. No conformidades y correcciones
+TITULO: Identificación y tratamiento de no conformidades
+TIPO: Procedimiento institucional
+Se considera no conformidad al incumplimiento de un requisito aplicable al PIMS, incluyendo requisitos de ISO/IEC 27701:2025, disposiciones institucionales, procedimientos internos y otros requisitos legales, reglamentarios o contractuales aplicables al tratamiento de datos personales.
+Las no conformidades pueden identificarse durante auditorías, revisiones del PIMS, evaluaciones de cumplimiento, actividades operativas o como resultado del análisis de incidentes de seguridad de la información relacionados con datos personales.
+Cuando se identifique una no conformidad, el responsable del área o proceso involucrado deberá comunicar la situación al responsable correspondiente del PIMS, evaluar su alcance, adoptar las acciones inmediatas necesarias, atender sus consecuencias y conservar las evidencias disponibles.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: UNSA_PIMS_PR002_CHUNK_03
+DOCUMENTO: Procedimiento para Medidas Correctivas del PIMS de la UNSA
+SECCION: 3.1 y 3.2
+TITULO: Diferencia entre correcciones y medidas correctivas
+TIPO: Procedimiento institucional
+Una corrección tiene como finalidad controlar la no conformidad identificada y atender sus consecuencias inmediatas. No necesariamente elimina la causa que la originó.
+Una medida correctiva tiene como finalidad eliminar la causa de una no conformidad para evitar que vuelva a ocurrir o que se presente en otros procesos de la organización.
+La implementación de una medida correctiva no sustituye las acciones inmediatas de respuesta y contención que correspondan ante un incidente de seguridad de la información o privacidad.
+Por tanto, una corrección atiende la situación identificada, mientras que una medida correctiva busca evitar su repetición mediante el tratamiento de sus causas.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: UNSA_PIMS_PR002_CHUNK_04
+DOCUMENTO: Procedimiento para Medidas Correctivas del PIMS de la UNSA
+SECCION: 3.2. Medidas correctivas
+TITULO: Criterios para determinar la necesidad de una medida correctiva
+TIPO: Procedimiento institucional
+El responsable del área o proceso involucrado, en coordinación con el responsable del PIMS, deberá evaluar la necesidad de implementar una medida correctiva considerando:
+- La naturaleza y gravedad de la no conformidad.
+- Las consecuencias sobre la organización y los titulares de datos personales.
+- La existencia de incidentes similares o repetitivos.
+- Las causas identificadas.
+- La posibilidad de que la misma situación ocurra en otros procesos.
+- La necesidad de modificar controles, procedimientos o documentación del PIMS.
+Una medida correctiva podrá estar relacionada con uno o varios incidentes cuando estos presenten causas comunes o una no conformidad compartida. En estos casos, el formulario correspondiente deberá identificar los códigos de los incidentes relacionados.
+Las medidas correctivas pueden incluir modificaciones de procedimientos, fortalecimiento de controles de acceso y seguridad, actualización de medidas de protección de datos personales, capacitación del personal o modificación de actividades y procesos.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: UNSA_PIMS_PR002_CHUNK_05
+DOCUMENTO: Procedimiento para Medidas Correctivas del PIMS de la UNSA
+SECCION: 3.3. Implementación de medidas correctivas
+TITULO: Etapas de implementación y responsabilidades
+TIPO: Procedimiento institucional
+Las medidas correctivas se implementarán siguiendo las siguientes etapas:
+1. Identificación y revisión de la no conformidad.
+2. Análisis de la no conformidad y determinación de su alcance.
+3. Identificación y análisis de las causas que originaron la no conformidad.
+4. Revisión de la existencia de no conformidades o incidentes similares.
+5. Evaluación de la necesidad de implementar medidas correctivas.
+6. Determinación de las medidas correctivas, responsables y plazos de implementación.
+7. Aprobación de las medidas correctivas, según las responsabilidades institucionales establecidas.
+8. Implementación de las medidas correctivas planificadas y conservación de evidencias.
+9. Verificación de la efectividad de las medidas implementadas.
+10. Comunicación de los resultados y cierre documental de la medida correctiva.
+11. Actualización de los documentos o controles del PIMS, cuando corresponda.
+Los responsables del área o proceso involucrado participan en la identificación, análisis e implementación. El responsable del PIMS coordina el proceso, realiza el seguimiento y participa en la verificación de efectividad. La aprobación corresponde a la autoridad o responsable competente, según las responsabilidades institucionales establecidas.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: UNSA_PIMS_PR002_CHUNK_06
+DOCUMENTO: Procedimiento para Medidas Correctivas del PIMS de la UNSA
+SECCION: 4. Gestión de registros
+TITULO: Conservación, protección y trazabilidad de registros de medidas correctivas
+TIPO: Procedimiento institucional
+Los registros generados durante la aplicación del procedimiento serán conservados en un repositorio documental del PIMS de la UNSA, organizado para facilitar su identificación, consulta, protección y trazabilidad.
+El registro principal será el Formulario para el Registro y Seguimiento de Medidas Correctivas del PIMS de la UNSA. Cada formulario deberá contar con un código único de medida correctiva.
+Cuando una medida correctiva se origine en uno o varios incidentes, deberán consignarse los códigos correspondientes para mantener la trazabilidad documental. Una medida correctiva podrá relacionarse con varios incidentes cuando se haya identificado que comparten causas o una no conformidad común.
+Los registros deberán contar con controles de acceso, identificación, conservación de evidencias, control de versiones y protección contra modificaciones o eliminación no autorizadas.
+La ubicación documental propuesta es PIMS_UNSA/Registros/Medidas_Correctivas/. El tiempo de retención propuesto es de tres años, sujeto a validación institucional.
+<<< FIN DEL FRAGMENTO >>>
+
+<<< INICIO DEL FRAGMENTO >>>
+ID: UNSA_PIMS_PR002_CHUNK_07
+DOCUMENTO: Procedimiento para Medidas Correctivas del PIMS de la UNSA
+SECCION: 3.3 y 5. Validez y gestión de documentos
+TITULO: Verificación de eficacia, cierre y seguimiento de medidas correctivas
+TIPO: Procedimiento institucional
+Cada medida correctiva deberá contar con un registro documental que permita identificar la no conformidad, sus causas, las acciones planificadas, los responsables, los plazos, las evidencias de implementación y los resultados de la verificación de efectividad.
+La medida correctiva se considerará cerrada cuando haya sido implementada y se haya verificado su efectividad, dejando constancia documental del resultado. Si la medida no resulta efectiva, deberán evaluarse acciones adicionales.
+Para evaluar la efectividad y adecuación del procedimiento se podrán considerar indicadores como la cantidad de no conformidades identificadas, medidas correctivas iniciadas, pendientes, implementadas, medidas que no superaron la verificación de efectividad e incidentes o no conformidades similares que vuelven a presentarse.
+El procedimiento deberá revisarse como mínimo una vez al año o cuando se produzcan cambios relevantes que afecten su aplicación. Su actualización estará a cargo del responsable del PIMS y entrará en vigencia a partir de su aprobación por la autoridad competente de la UNSA.
+<<< FIN DEL FRAGMENTO >>>

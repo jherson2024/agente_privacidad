@@ -47,3 +47,41 @@
 
 @media(max-width:900px){.analysis-data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.analysis-header{align-items:flex-start;flex-direction:column}.analysis-data-grid,.pending-list,.recommendations-list{grid-template-columns:1fr}.analysis-data-full{grid-column:auto}.analysis-actions{flex-direction:column}.analysis-actions a,.analysis-actions button{width:100%}.analysis-loading{min-height:150px}}
+
+/* SCROLL VERTICAL DEL ANALISIS */
+html, body{
+    min-height:100%;
+    overflow-y:auto;
+}
+
+.incident-analysis-container{
+    width:100%;
+    max-width:1600px;
+    margin:0 auto;
+    padding:5px 8px;
+    font-family:Arial,sans-serif;
+    color:#000;
+    overflow-y:auto;
+    max-height:calc(100vh - 20px);
+    scrollbar-width:thin;
+    scrollbar-color:#800020 #f1f1f1;
+}
+
+/* SCROLL PARA NAVEGADORES CHROMIUM */
+.incident-analysis-container::-webkit-scrollbar{
+    width:9px;
+}
+
+.incident-analysis-container::-webkit-scrollbar-track{
+    background:#f1f1f1;
+    border-radius:5px;
+}
+
+.incident-analysis-container::-webkit-scrollbar-thumb{
+    background:#800020;
+    border-radius:5px;
+}
+
+.incident-analysis-container::-webkit-scrollbar-thumb:hover{
+    background:#600018;
+}
