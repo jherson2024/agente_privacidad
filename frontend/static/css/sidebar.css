@@ -1,166 +1,32 @@
-/* ===== BARRA LATERAL ===== */
-.sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 245px;
-    height: 100vh;
-    height: 100dvh;
-    background: #800020;
-    color: #ffffff;
-    display: flex;
-    flex-direction: column;
-    z-index: 1000;
-    box-sizing: border-box;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
+/* ===== BARRA LATERAL - MODO OSCURO ===== */
+.sidebar{position:fixed;top:0;left:0;width:245px;height:100vh;height:100dvh;background:#090909;color:#f1f1f1;display:flex;flex-direction:column;z-index:1000;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;border-right:1px solid #292929}
 /* ===== ENCABEZADO ===== */
-.sidebar-header {
-    padding: 10px;
-    border-bottom: 1px solid rgba(255,255,255,.18);
-}
-.sidebar-brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #ffffff;
-    text-decoration: none;
-}
-.sidebar-logo {
-    width: 48px;
-    height: 48px;
-    flex-shrink: 0;
-    object-fit: contain;
-    background: #ffffff;
-    border-radius: 5px;
-    padding: 2px;
-    box-sizing: border-box;
-}
-.sidebar-brand-info {
-    min-width: 0;
-}
-.sidebar-brand-info h2 {
-    margin: 0 0 2px;
-    color: #ffffff;
-    font-size: 18px;
-    font-weight: 800;
-    line-height: 1.15;
-}
-.sidebar-brand-info span {
-    color: #ffffff;
-    font-size: 12px;
-    line-height: 1.2;
-}
+.sidebar-header{padding:10px;border-bottom:1px solid #303030}
+.sidebar-brand{display:flex;align-items:center;gap:8px;color:#f1f1f1;text-decoration:none}
+.sidebar-logo{width:48px;height:48px;flex-shrink:0;object-fit:contain;background:#fff;border-radius:5px;padding:2px;box-sizing:border-box}
+.sidebar-brand-info{min-width:0}
+.sidebar-brand-info h2{margin:0 0 2px;color:#f0a5ba;font-size:18px;font-weight:800;line-height:1.15}
+.sidebar-brand-info span{color:#ccc;font-size:12px;line-height:1.2}
 /* ===== NAVEGACIÓN ===== */
-.sidebar-navigation {
-    flex: 1;
-    min-height: 0;
-    padding: 10px 8px;
-}
-.sidebar-section-title {
-    display: block;
-    margin: 0 7px 6px;
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: .4px;
-}
-.sidebar-menu {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-.sidebar-menu li {
-    margin: 2px 0;
-}
-.sidebar-link {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-height: 38px;
-    padding: 6px 9px;
-    border-radius: 5px;
-    color: #ffffff;
-    text-decoration: none;
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.2;
-    transition: background .2s ease, color .2s ease;
-}
-.sidebar-link:hover {
-    background: rgba(255,255,255,.15);
-    color: #ffffff;
-}
-.sidebar-link.active {
-    background: #ffffff;
-    color: #800020;
-    font-weight: 800;
-}
-.sidebar-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    min-width: 20px;
-    font-size: 16px;
-    text-align: center;
-}
+.sidebar-navigation{flex:1;min-height:0;padding:10px 8px}
+.sidebar-section-title{display:block;margin:0 7px 6px;color:#aaa;font-size:12px;font-weight:800;letter-spacing:.4px}
+.sidebar-menu{list-style:none;padding:0;margin:0}
+.sidebar-menu li{margin:2px 0}
+.sidebar-link{display:flex;align-items:center;gap:9px;min-height:38px;padding:6px 9px;border-radius:5px;color:#ddd;text-decoration:none;font-size:15px;font-weight:600;line-height:1.2;transition:background .2s ease,color .2s ease}
+.sidebar-link:hover{background:#242424;color:#fff}
+.sidebar-link.active{background:#351b26;color:#f0a5ba;font-weight:800;border-left:3px solid #c04b70}
+.sidebar-icon{display:inline-flex;align-items:center;justify-content:center;width:20px;min-width:20px;font-size:16px;text-align:center;color:#f0a5ba}
 /* ===== PIE DE BARRA ===== */
-.sidebar-footer {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 9px 12px;
-    border-top: 1px solid rgba(255,255,255,.18);
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 600;
-}
-.sidebar-status-indicator {
-    width: 8px;
-    height: 8px;
-    min-width: 8px;
-    border-radius: 50%;
-    background: #65d68a;
-}
+.sidebar-footer{display:flex;align-items:center;gap:7px;padding:9px 12px;border-top:1px solid #303030;color:#ccc;font-size:12px;font-weight:600}
+.sidebar-status-indicator{width:8px;height:8px;min-width:8px;border-radius:50%;background:#65d68a}
 /* ===== CONTENIDO PRINCIPAL ===== */
-.main-content {
-    width: calc(100% - 245px);
-    height: 100vh;
-    height: 100dvh;
-    margin-left: 245px;
-    padding: 0;
-    box-sizing: border-box;
-    overflow: hidden;
-}
+.main-content{width:calc(100% - 245px);height:100vh;height:100dvh;margin-left:245px;padding:0;box-sizing:border-box;overflow:hidden;background:#000;color:#f1f1f1}
 /* ===== RESPONSIVE ===== */
-@media (max-width: 768px) {
-    .sidebar {
-        width: 220px;
-    }
-    .main-content {
-        width: calc(100% - 220px);
-        margin-left: 220px;
-    }
-    .sidebar-link {
-        font-size: 14px;
-    }
-}
-@media (max-width: 480px) {
-    .sidebar {
-        width: 190px;
-    }
-    .main-content {
-        width: calc(100% - 190px);
-        margin-left: 190px;
-    }
-    .sidebar-brand-info h2 {
-        font-size: 16px;
-    }
-    .sidebar-link {
-        gap: 7px;
-        padding: 6px;
-        font-size: 13px;
-    }
-}
+@media(max-width:768px){.sidebar{width:220px}.main-content{width:calc(100% - 220px);margin-left:220px}.sidebar-link{font-size:14px}}
+@media(max-width:480px){.sidebar{width:190px}.main-content{width:calc(100% - 190px);margin-left:190px}.sidebar-brand-info h2{font-size:16px}.sidebar-link{gap:7px;padding:6px;font-size:13px}}
+/* ===== SCROLL DE LA BARRA LATERAL ===== */
+.sidebar{scrollbar-width:thin;scrollbar-color:#555 #090909}
+.sidebar::-webkit-scrollbar{width:7px}
+.sidebar::-webkit-scrollbar-track{background:#090909}
+.sidebar::-webkit-scrollbar-thumb{background:#444;border-radius:5px}
+.sidebar::-webkit-scrollbar-thumb:hover{background:#777}
