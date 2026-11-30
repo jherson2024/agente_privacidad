@@ -174,6 +174,7 @@ def guardar_incidente():
         resultado=None
     )
 
+
 @pages_bp.route("/incidentes/historial/<int:incident_id>")
 def historial_incidente(incident_id):
     connection = None
@@ -183,11 +184,13 @@ def historial_incidente(incident_id):
             return render_template(
                 "historial_incidente.html",
                 incidente=None,
-                historial=[]
+                historial=[],
+                acciones=[]
             ), 404
         from app.database import get_db_connection
         connection = get_db_connection()
         with connection.cursor() as cursor:
+            # CONSULTAR HISTORIAL DEL INCIDENTE
             cursor.execute("""
                 SELECT id, event_type, changed_at, actor,
                        description, recipients_snapshot, changed_by_id
@@ -199,17 +202,33 @@ def historial_incidente(incident_id):
                 convertir_valores_json(dict(evento))
                 for evento in cursor.fetchall()
             ]
+            # CONSULTAR ACCIONES DEL INCIDENTE
+            cursor.execute("""
+                SELECT id, incident_id, action_type, responsible,
+                       action_date, description, evidence, position
+                FROM demo.core_incidentaction
+                WHERE incident_id = %s
+                ORDER BY position ASC, action_date ASC, id ASC;
+            """, (incident_id,))
+            acciones = [
+                convertir_valores_json(dict(accion))
+                for accion in cursor.fetchall()
+            ]
         return render_template(
             "historial_incidente.html",
             incidente=incidente,
-            historial=historial
+            historial=historial,
+            acciones=acciones
         )
     except Exception:
-        current_app.logger.exception("Error al cargar el historial del incidente.")
+        current_app.logger.exception(
+            "Error al cargar el expediente del incidente."
+        )
         return render_template(
             "historial_incidente.html",
             incidente=None,
-            historial=[]
+            historial=[],
+            acciones=[]
         ), 500
     finally:
         if connection:

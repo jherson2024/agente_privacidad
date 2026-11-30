@@ -1,20 +1,11 @@
 
 {% extends "base.html" %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/historial_incidente.css') }}?v=1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/historial_incidente.css') }}?v=3">
 {% endblock %}
-{% block title %}Historial del incidente{% endblock %}
+{% block title %}Expediente del incidente{% endblock %}
 {% block content %}
 <div class="incident-history-container">
-    <div class="incident-history-header">
-        <div>
-            <h1>Historial del incidente</h1>
-            <p>Consulta la información y los eventos registrados de este incidente.</p>
-        </div>
-        <a href="{{ url_for('pages.lista_incidentes') }}" class="action-btn" title="Volver a incidentes" aria-label="Volver a incidentes">
-            <i class="fa-solid fa-arrow-left"></i>
-        </a>
-    </div>
     {% if incidente %}
     <section class="incident-history-summary">
         <div class="incident-history-summary-header">
@@ -24,63 +15,113 @@
             </div>
             <span class="incident-history-status">{{ incidente.status or 'Sin estado' }}</span>
         </div>
-        <div class="incident-history-main-data">
-            <div class="incident-history-field">
-                <span>Título</span>
-                <strong>{{ incidente.title or 'Sin información' }}</strong>
-            </div>
-            <div class="incident-history-field">
-                <span>Tipo de incidente</span>
-                <strong>{{ incidente.incident_type or 'Sin información' }}</strong>
-            </div>
-            <div class="incident-history-field">
-                <span>Fecha del incidente</span>
-                <strong>{{ incidente.incident_date or 'Sin información' }}</strong>
-            </div>
-            <div class="incident-history-field">
-                <span>Hora del incidente</span>
-                <strong>{{ incidente.incident_time or 'Sin información' }}</strong>
-            </div>
-            <div class="incident-history-field">
-                <span>Severidad</span>
-                <strong>{{ incidente.severity or 'Sin información' }}</strong>
-            </div>
-            <div class="incident-history-field">
-                <span>Impacto</span>
-                <strong>{{ incidente.impact or 'Sin información' }}</strong>
-            </div>
-            <div class="incident-history-field">
-                <span>Entidad afectada</span>
-                <strong>{{ incidente.entity_name or 'Sin información' }}</strong>
-            </div>
-            <div class="incident-history-field">
-                <span>Datos personales involucrados</span>
-                <strong>
-                    {% if incidente.involves_personal_data is sameas true %}
-                        Sí
-                    {% elif incidente.involves_personal_data is sameas false %}
-                        No
-                    {% else %}
-                        Por determinar
-                    {% endif %}
-                </strong>
-            </div>
+        <div class="incident-history-compact-data">
+            <p><strong>Título:</strong> {{ incidente.title or 'Sin información' }} <span>·</span> <strong>Tipo:</strong> {{ incidente.incident_type or 'Sin información' }}</p>
+            <p><strong>Fecha:</strong> {{ incidente.incident_date or 'Sin información' }} <span>·</span> <strong>Hora:</strong> {{ incidente.incident_time or 'Sin información' }} <span>·</span> <strong>Fecha de detección:</strong> {{ incidente.detection_date or 'Sin información' }}</p>
+            <p><strong>Severidad:</strong> {{ incidente.severity or 'Sin información' }} <span>·</span> <strong>Impacto:</strong> {{ incidente.impact or 'Sin información' }}</p>
+            <p><strong>Entidad afectada:</strong> {{ incidente.entity_name or 'Sin información' }} <span>·</span> <strong>RUC:</strong> {{ incidente.entity_ruc or 'Sin información' }}</p>
+            <p><strong>Departamento:</strong> {{ incidente.entity_department or 'Sin información' }} <span>·</span> <strong>Provincia:</strong> {{ incidente.entity_province or 'Sin información' }} <span>·</span> <strong>Distrito:</strong> {{ incidente.entity_district or 'Sin información' }}</p>
+            <p><strong>Datos personales involucrados:</strong> {% if incidente.involves_personal_data is sameas true %}Sí{% elif incidente.involves_personal_data is sameas false %}No{% else %}Por determinar{% endif %} <span>·</span> <strong>Personas afectadas:</strong> {{ incidente.num_affected_subjects if incidente.num_affected_subjects is not none else 'Sin información' }}</p>
+            <p><strong>Responsable:</strong> {{ incidente.assigned_to or 'Sin asignar' }} <span>·</span> <strong>Reportado por:</strong> {{ incidente.reported_by or 'Sin información' }}</p>
+            <p><strong>Sistema comprometido:</strong> {{ incidente.compromised_system or 'Sin información' }}</p>
+            <p><strong>URL afectada:</strong> {{ incidente.affected_url or 'Sin información' }}</p>
+            <p><strong>Contacto DPO:</strong> {{ incidente.dpo_contact_name or 'Sin información' }} <span>·</span> <strong>Correo:</strong> {{ incidente.dpo_contact_email or 'Sin información' }} <span>·</span> <strong>Teléfono:</strong> {{ incidente.dpo_contact_phone or 'Sin información' }}</p>
         </div>
         <div class="incident-history-description">
-            <span>Descripción del incidente</span>
+            <strong>Descripción del incidente</strong>
             <p>{{ incidente.description or 'No se registró una descripción.' }}</p>
         </div>
-        <div class="incident-history-summary-actions">
-            <a href="{{ url_for('pages.editar_incidente', incident_id=incidente.id) }}" class="action-btn" title="Editar incidente" aria-label="Editar incidente">
-                <i class="fa-solid fa-pen"></i>
-            </a>
+        {% if incidente.affected_data_types %}
+        <div class="incident-history-description">
+            <strong>Tipos de datos afectados</strong>
+            <p>{{ incidente.affected_data_types|join(', ') if incidente.affected_data_types is iterable and incidente.affected_data_types is not string else incidente.affected_data_types }}</p>
         </div>
+        {% endif %}
+    </section>
+    <section class="incident-history-documents">
+        <div class="incident-history-section-header">
+            <div>
+                <h2><i class="fa-solid fa-file-pdf"></i> Documentación de medidas correctivas</h2>
+                <p>Plantilla y procedimiento para la gestión de medidas correctivas.</p>
+            </div>
+        </div>
+        <div class="incident-history-document-grid">
+            <article class="incident-history-document-card">
+                <div class="incident-history-document-preview">
+                    <iframe src="{{ url_for('static', filename='documentos/plantilla_medida_correctiva.pdf') }}#page=1&toolbar=0&navpanes=0&scrollbar=0" title="Vista previa de plantilla de medida correctiva"></iframe>
+                </div>
+                <div class="incident-history-document-info">
+                    <h3><i class="fa-solid fa-file-circle-plus"></i> Plantilla de medida correctiva</h3>
+                    <p>Formato para documentar las medidas correctivas aplicadas al incidente.</p>
+                    <div class="incident-history-document-actions">
+                        <a href="{{ url_for('static', filename='documentos/plantilla_medida_correctiva.pdf') }}" target="_blank" rel="noopener" class="document-btn">
+                            <i class="fa-solid fa-eye"></i> Ver plantilla
+                        </a>
+                        <a href="{{ url_for('static', filename='documentos/plantilla_medida_correctiva.pdf') }}" target="_blank" rel="noopener" class="document-btn document-btn-primary">
+                            <i class="fa-solid fa-print"></i> Abrir para imprimir
+                        </a>
+                    </div>
+                </div>
+            </article>
+            <article class="incident-history-document-card">
+                <div class="incident-history-document-preview">
+                    <iframe src="{{ url_for('static', filename='documentos/procedimiento_medida_correctiva.pdf') }}#page=1&toolbar=0&navpanes=0&scrollbar=0" title="Vista previa del procedimiento de medida correctiva"></iframe>
+                </div>
+                <div class="incident-history-document-info">
+                    <h3><i class="fa-solid fa-book-open"></i> Procedimiento de medida correctiva</h3>
+                    <p>Documento institucional con los pasos para gestionar las medidas correctivas.</p>
+                    <div class="incident-history-document-actions">
+                        <a href="{{ url_for('static', filename='documentos/procedimiento_medida_correctiva.pdf') }}" target="_blank" rel="noopener" class="document-btn document-btn-primary">
+                            <i class="fa-solid fa-file-pdf"></i> Ver procedimiento PDF
+                        </a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+    <section class="incident-history-actions">
+        <div class="incident-history-section-header">
+            <div>
+                <h2><i class="fa-solid fa-list-check"></i> Acciones del incidente</h2>
+                <p>Medidas, actividades y responsables asociados al incidente.</p>
+            </div>
+            <span class="incident-history-count">{{ acciones|length }} acciones</span>
+        </div>
+        {% if acciones %}
+        <div class="incident-history-action-list">
+            {% for accion in acciones %}
+            <article class="incident-history-action-item">
+                <div class="incident-history-action-header">
+                    <strong>{{ accion.action_type or 'Acción registrada' }}</strong>
+                    <time>{{ accion.action_date or 'Sin fecha' }}</time>
+                </div>
+                <p>{{ accion.description }}</p>
+                <div class="incident-history-action-meta">
+                    <span><i class="fa-solid fa-user"></i> Responsable: {{ accion.responsible or 'Sin asignar' }}</span>
+                    <span><i class="fa-solid fa-list-ol"></i> Orden: {{ accion.position }}</span>
+                </div>
+                {% if accion.evidence %}
+                <div class="incident-history-action-evidence">
+                    <strong><i class="fa-solid fa-paperclip"></i> Evidencia:</strong>
+                    <p>{{ accion.evidence }}</p>
+                </div>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="incident-history-empty">
+            <i class="fa-regular fa-clipboard"></i>
+            <h3>Sin acciones registradas</h3>
+            <p>Aún no hay acciones asociadas a este incidente.</p>
+        </div>
+        {% endif %}
     </section>
     <section class="incident-history-events">
         <div class="incident-history-section-header">
             <div>
-                <h2>Registro de actividad</h2>
-                <p>Eventos y cambios registrados para este incidente.</p>
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> Historial de actividad</h2>
+                <p>Eventos, modificaciones y notificaciones registradas.</p>
             </div>
             <span class="incident-history-count">{{ historial|length }} eventos</span>
         </div>
@@ -102,7 +143,7 @@
                     <p>{{ evento.description }}</p>
                     {% if evento.recipients_snapshot %}
                     <div class="incident-history-recipients">
-                        <span>Destinatarios</span>
+                        <strong>Destinatarios:</strong>
                         <p>{{ evento.recipients_snapshot }}</p>
                     </div>
                     {% endif %}
