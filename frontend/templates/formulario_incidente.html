@@ -11,7 +11,7 @@
             <h1>{% if incidente %}Editar incidente{% else %}Registro de incidente{% endif %}</h1>
             <p>{% if incidente %}Modifica la información del incidente seleccionado.{% else %}Completa la información del incidente de seguridad para su registro y seguimiento.{% endif %}</p>
         </div>
-        <a href="{{ url_for('pages.lista_incidentes') }}" class="btn-back">← Volver a incidentes</a>
+        <a href="{{ url_for('pages.pagina_principal') }}" class="btn-back">← Volver a incidentes</a>
     </header>
     {% if error %}<div class="form-alert form-alert-error">{{ error }}</div>{% endif %}
     {% if resultado %}<div class="form-alert form-alert-success">{{ resultado }}</div>{% endif %}

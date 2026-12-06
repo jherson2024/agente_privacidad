@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incidentes | UNSA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/incidentes_similares.css') }}">
+</head>
+<body>
+<main class="container"
+      id="similar-incidents"
+      data-api-url="{{ api_url }}"
+      data-description="{{ descripcion|e }}"
+      data-incident-id="{{ incident_id if incident_id is not none else '' }}"
+      data-back-url="{{ url_regreso }}">
+    <header class="header">
+        <a class="back-button" id="back-button" href="{{ url_regreso }}">← Regresar al análisis</a>
+    </header>
+    <section class="filters-box">
+        <h2 class="section-title">Filtros de búsqueda</h2>
+        <div class="filters">
+            <input type="search" id="filter-text" placeholder="Buscar por código, título o descripción...">
+            <select id="filter-status"><option value="">Todos los estados</option></select>
+            <select id="filter-type"><option value="">Todos los tipos</option></select>
+            <select id="filter-severity"><option value="">Todas las severidades</option></select>
+            <input type="date" id="filter-date" title="Filtrar por fecha">
+        </div>
+    </section>
+    <section class="results-box">
+        <div class="results-header">
+            <h2 class="section-title">Resultados encontrados</h2>
+            <span class="results-count" id="results-count">Cargando...</span>
+            <button class="clear-button" id="clear-filters" type="button">Limpiar filtros</button>
+        </div>
+        <p id="results-notice" class="results-notice" hidden></p>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>CÓDIGO</th>
+                        <th>TÍTULO</th>
+                        <th>TIPO</th>
+                        <th>FECHA</th>
+                        <th>ESTADO</th>
+                        <th>SEVERIDAD</th>
+                        <th>SIMILITUD</th>
+                    </tr>
+                </thead>
+                <tbody id="incidents-table-body">
+                    <tr><td colspan="7" class="loading">Buscando incidentes...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const container = document.getElementById("similar-incidents");
+    const apiUrl = container.dataset.apiUrl;
+    const descripcion = container.dataset.description;
+    const incidentId = container.dataset.incidentId;
+    const tbody = document.getElementById("incidents-table-body");
+    const count = document.getElementById("results-count");
+    const notice = document.getElementById("results-notice");
+    const filterText = document.getElementById("filter-text");
+    const filterStatus = document.getElementById("filter-status");
+    const filterType = document.getElementById("filter-type");
+    const filterSeverity = document.getElementById("filter-severity");
+    const filterDate = document.getElementById("filter-date");
+    const clearButton = document.getElementById("clear-filters");
+    let incidentes = [];
+    function texto(valor) {
+        return valor === null || valor === undefined ? "" : String(valor);
+    }
+    function llenarFiltro(elemento, valores) {
+        const seleccion = elemento.value;
+        const etiqueta = elemento.options[0].textContent;
+        elemento.replaceChildren(new Option(etiqueta, ""));
+        [...new Set(valores.map(texto).filter(Boolean))].sort().forEach(valor => {
+            elemento.add(new Option(valor, valor));
+        });
+        elemento.value = seleccion;
+    }
+    function crearCelda(valor, clase) {
+        const celda = document.createElement("td");
+        celda.textContent = texto(valor) || "—";
+        if (clase) celda.className = clase;
+        return celda;
+    }
+    function mostrarResultados(lista) {
+        tbody.replaceChildren();
+        count.textContent = `${lista.length} de ${incidentes.length} incidentes`;
+        if (!lista.length) {
+            const fila = document.createElement("tr");
+            const celda = document.createElement("td");
+            celda.colSpan = 7;
+            celda.className = "empty";
+            celda.textContent = "No se encontraron incidentes que coincidan con los filtros.";
+            fila.appendChild(celda);
+            tbody.appendChild(fila);
+            return;
+        }
+        lista.forEach(incidente => {
+            const fila = document.createElement("tr");
+            fila.appendChild(crearCelda(incidente.incident_code, "incident-code"));
+            fila.appendChild(crearCelda(incidente.title));
+            fila.appendChild(crearCelda(incidente.incident_type));
+            fila.appendChild(crearCelda(incidente.incident_date));
+            fila.appendChild(crearCelda(incidente.status));
+            fila.appendChild(crearCelda(incidente.severity));
+            const celdaSimilitud = document.createElement("td");
+            const porcentaje = document.createElement("span");
+            porcentaje.className = "similarity";
+            porcentaje.textContent = `${texto(incidente.similitud)}%`;
+            celdaSimilitud.appendChild(porcentaje);
+            fila.appendChild(celdaSimilitud);
+            tbody.appendChild(fila);
+        });
+    }
+    function aplicarFiltros() {
+        const q = filterText.value.trim().toLowerCase();
+        const estado = filterStatus.value;
+        const tipo = filterType.value;
+        const severidad = filterSeverity.value;
+        const fecha = filterDate.value;
+        const filtrados = incidentes.filter(i => {
+            const textoBusqueda = [
+                i.incident_code, i.title, i.description,
+                i.incident_type, i.status, i.severity
+            ].map(texto).join(" ").toLowerCase();
+            return (!q || textoBusqueda.includes(q))
+                && (!estado || texto(i.status) === estado)
+                && (!tipo || texto(i.incident_type) === tipo)
+                && (!severidad || texto(i.severity) === severidad)
+                && (!fecha || texto(i.incident_date).startsWith(fecha));
+        });
+        mostrarResultados(filtrados);
+    }
+    async function cargarIncidentes() {
+        try {
+            const respuesta = await fetch(apiUrl, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    descripcion: descripcion,
+                    exclude_id: incidentId || null
+                })
+            });
+            const resultado = await respuesta.json();
+            if (!respuesta.ok || !resultado.success) {
+                throw new Error(resultado.error || "No se pudieron cargar los incidentes.");
+            }
+            incidentes = Array.isArray(resultado.incidentes) ? resultado.incidentes : [];
+            const haySimilares = incidentes.some(i => Number(i.similitud) > 0);
+            notice.hidden = false;
+            notice.textContent = haySimilares
+                ? "Se encontraron incidentes similares al incidente analizado. Se muestran los resultados ordenados por similitud."
+                : "No se encontraron incidentes similares al incidente analizado. Por ese motivo, se muestran todos los incidentes registrados.";
+            llenarFiltro(filterStatus, incidentes.map(i => i.status));
+            llenarFiltro(filterType, incidentes.map(i => i.incident_type));
+            llenarFiltro(filterSeverity, incidentes.map(i => i.severity));
+            aplicarFiltros();
+        } catch (error) {
+            tbody.replaceChildren();
+            const fila = document.createElement("tr");
+            const celda = document.createElement("td");
+            celda.colSpan = 7;
+            celda.className = "error";
+            celda.textContent = error.message;
+            fila.appendChild(celda);
+            tbody.appendChild(fila);
+            count.textContent = "Error al cargar resultados";
+        }
+    }
+    [filterText, filterStatus, filterType, filterSeverity, filterDate].forEach(filtro => {
+        filtro.addEventListener("input", aplicarFiltros);
+        filtro.addEventListener("change", aplicarFiltros);
+    });
+    clearButton.addEventListener("click", () => {
+        filterText.value = "";
+        filterStatus.value = "";
+        filterType.value = "";
+        filterSeverity.value = "";
+        filterDate.value = "";
+        aplicarFiltros();
+    });
+    cargarIncidentes();
+});
+</script>
+</body>
+</html>

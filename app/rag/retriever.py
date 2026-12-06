@@ -2,17 +2,15 @@
 import time
 from typing import Dict, List
 from app.rag import indexer as indexer_module
-
 class DocumentRetriever:
-    """Recupera fragmentos relevantes del índice de conocimiento."""
+    """Recupera fragmentos relevantes del índice documental."""
     def __init__(self, indexer=None):
         self._indexer = indexer
         print("[RETRIEVER] Instancia creada.", flush=True)
     @property
     def indexer(self):
         if self._indexer is None:
-            from app.rag.indexer import obtener_document_indexer
-            self._indexer = obtener_document_indexer()
+            self._indexer = indexer_module.obtener_document_indexer()
         return self._indexer
     def retrieve(self, query: str, top_k: int = 5, min_score: float = 0.0) -> List[Dict]:
         inicio = time.perf_counter()
@@ -34,13 +32,21 @@ class DocumentRetriever:
             return "No se encontraron documentos relevantes en la base de conocimiento."
         bloques = []
         for numero, resultado in enumerate(resultados, start=1):
-            fuente = resultado.get("source", "Fuente no especificada")
-            pagina = resultado.get("page")
-            texto = resultado.get("text", "")
-            referencia = f"Fuente: {fuente}" + (f" | Página: {pagina}" if pagina is not None else "")
-            bloques.append(f"[Fragmento {numero}]\n{referencia}\nContenido: {texto}")
+            referencia = f"ID: {resultado.get('id', '')}\nDocumento: {resultado.get('source', 'Fuente no especificada')}\nSección: {resultado.get('section', '')}\nTítulo: {resultado.get('title', '')}\nTipo: {resultado.get('type', '')}"
+            bloques.append(f"[Fragmento {numero}]\n{referencia}\nContenido: {resultado.get('text', '')}")
         contexto = "\n\n".join(bloques)
         print(f"[RETRIEVER] Contexto preparado en {time.perf_counter()-inicio:.3f}s", flush=True)
         return contexto
-
+    def retrieve_context(self, query: str, top_k: int = 5, min_score: float = 0.0) -> str:
+        inicio = time.perf_counter()
+        resultados = self.retrieve(query, top_k, min_score)
+        if not resultados:
+            return "No se encontraron documentos relevantes en la base de conocimiento."
+        bloques = []
+        for numero, resultado in enumerate(resultados, start=1):
+            referencia = f"ID: {resultado.get('id', '')}\nDocumento: {resultado.get('source', 'Fuente no especificada')}\nSección: {resultado.get('section', '')}\nTítulo: {resultado.get('title', '')}\nTipo: {resultado.get('type', '')}"
+            bloques.append(f"[Fragmento {numero}]\n{referencia}\nContenido: {resultado.get('text', '')}")
+        contexto = "\n\n".join(bloques)
+        print(f"[RETRIEVER] Contexto preparado en {time.perf_counter()-inicio:.3f}s", flush=True)
+        return contexto
 document_retriever = DocumentRetriever()

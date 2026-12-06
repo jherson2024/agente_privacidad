@@ -1,5 +1,8 @@
+
 from datetime import date, time, datetime
 from app.database import get_db_connection
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 
 def convertir_valores_json(datos):
     """Convierte fechas y horas a formatos compatibles con JSON."""
@@ -92,9 +95,7 @@ def get_incident_history(incident_id):
                 WHERE incident_id = %s
                 ORDER BY changed_at DESC, id DESC;
             """, (incident_id,))
-            historial = [
-                dict(evento) for evento in cursor.fetchall()
-            ]
+            historial = [dict(evento) for evento in cursor.fetchall()]
             return convertir_valores_json(historial)
     except Exception as error:
         print(f"Error al obtener el historial del incidente: {error}")
@@ -102,3 +103,58 @@ def get_incident_history(incident_id):
     finally:
         if connection:
             connection.close()
+
+
+def buscar_incidentes_similares(descripcion, exclude_id=None, top_k=50):
+    """Busca incidentes similares mediante TF-IDF y, si no encuentra coincidencias, devuelve todos los incidentes."""
+    if not isinstance(descripcion, str) or not descripcion.strip():
+        raise ValueError("La descripción del incidente es obligatoria.")
+    incidentes = get_all_incidents()
+    if exclude_id is not None:
+        incidentes = [i for i in incidentes if str(i.get("id")) != str(exclude_id)]
+    if not incidentes:
+        return []
+    campos = [
+        "title",
+        "description",
+        "incident_type",
+        "severity",
+        "impact",
+        "affected_data_types",
+        "compromised_system",
+        "security_measures_adopted"
+    ]
+    def construir_texto(incidente):
+        partes = []
+        for campo in campos:
+            valor = incidente.get(campo)
+            if valor is not None:
+                partes.append(str(valor))
+        return " ".join(partes)
+    documentos = [construir_texto(i) for i in incidentes]
+    vectorizer = TfidfVectorizer(
+        lowercase=True,
+        strip_accents="unicode",
+        ngram_range=(1, 2),
+        sublinear_tf=True
+    )
+    try:
+        matriz = vectorizer.fit_transform(documentos + [descripcion.strip()])
+        similitudes = cosine_similarity(matriz[-1], matriz[:-1]).flatten()
+    except ValueError:
+        similitudes = [0.0] * len(incidentes)
+    resultados = []
+    for incidente, similitud in zip(incidentes, similitudes):
+        if similitud <= 0:
+            continue
+        item = dict(incidente)
+        item["similitud"] = round(float(similitud) * 100, 2)
+        resultados.append(item)
+    if not resultados:
+        resultados = []
+        for incidente in incidentes:
+            item = dict(incidente)
+            item["similitud"] = 0.0
+            resultados.append(item)
+    resultados.sort(key=lambda item: item["similitud"], reverse=True)
+    return resultados[:max(1, min(int(top_k), 100))]

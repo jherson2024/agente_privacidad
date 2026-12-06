@@ -1,55 +1,81 @@
-/* ANALISIS DE INCIDENTES - UNSA | MODO OSCURO */
-.incident-analysis-container{width:100%;max-width:1600px;margin:0 auto;padding:5px 8px;font-family:Arial,sans-serif;color:#f1f1f1;background:#000}
-.incident-analysis-container *{box-sizing:border-box}
-.analysis-header{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 5px}
-.analysis-header h1{margin:0;color:#f0a5ba;font-size:24px}
-.analysis-header p{margin:2px 0 0;color:#ddd;font-size:16px}
-.btn-back{padding:5px 9px;border:1px solid #c04b70;border-radius:4px;color:#f0a5ba;text-decoration:none;font-size:15px}
-.analysis-summary-card,.analysis-section{padding:8px;margin:0 0 5px;background:#151515;border:1px solid #383838;border-radius:5px}
-.analysis-summary-heading{display:flex;align-items:center;gap:6px;margin:0 0 5px}
-.analysis-icon{display:flex;align-items:center;justify-content:center;width:30px;height:30px;flex-shrink:0;background:#351b26;border-radius:4px;color:#f0a5ba;font-size:19px}
-.analysis-summary-heading h2,.analysis-section-heading h2{margin:0;color:#f0a5ba;font-size:17px}
-.analysis-summary-heading p,.analysis-section-heading p{margin:1px 0 0;color:#ddd;font-size:15px}
-.analysis-summary-content{padding:6px 8px;background:#211820;border-left:3px solid #a52a50}
-.analysis-summary-content p{margin:0;color:#eee;font-size:16px;line-height:1.35}
-.analysis-section-heading{margin:0 0 5px}
-.analysis-data-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.analysis-data-item{min-width:0;padding:6px;border:1px solid #393939;border-radius:4px;background:#1c1c1c}
-.analysis-data-item .data-label{display:block;margin:0 0 2px;color:#f0a5ba;font-size:15px;font-weight:700}
-.analysis-data-item p{margin:0;color:#eee;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
-.analysis-data-full{grid-column:1/-1}
-.analysis-disclaimer{display:block;margin:3px 0 0;color:#aaa;font-size:13px}
-.analysis-pending-section{border-left:3px solid #d69e36}
-.pending-list,.recommendations-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin:0;padding-left:18px;color:#e5e5e5;font-size:15px;line-height:1.35}
-.pending-list li,.recommendations-list li{margin:0}
-.analysis-empty-message{margin:0;padding:5px;background:#1c1c1c;border:1px dashed #555;color:#ccc;font-size:15px}
-.analysis-actions{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 0}
-.analysis-actions a,.analysis-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:5px 10px;border:1px solid #a52a50;border-radius:4px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}
-.btn-primary{background:#800020;color:#fff}
-.btn-primary:hover{background:#a52a50}
-.btn-secondary{background:#1c1c1c;color:#f0a5ba}
-.btn-secondary:hover{background:#351b26}
-.btn-cancel{background:#292929;color:#ddd;border-color:#555!important}
-/* ANIMACION DE ESPERA DE IA */
-.analysis-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;padding:20px 12px;margin:5px 0;border:1px solid #393939;border-radius:5px;background:#171717;text-align:center}
-.analysis-loading[hidden],.analysis-error[hidden]{display:none}
-.analysis-spinner{width:48px;height:48px;border:5px solid #492432;border-top-color:#e05a83;border-radius:50%;animation:analysis-spin .8s linear infinite;margin:0 auto 12px}
-.analysis-loading h2{margin:0 0 5px;color:#f0a5ba;font-size:19px}
-.analysis-loading p{max-width:500px;margin:0;color:#ccc;font-size:14px;line-height:1.4}
-.loading-dots::after{content:"";animation:loading-dots 1.5s steps(4,end) infinite}
-@keyframes analysis-spin{to{transform:rotate(360deg)}}
-@keyframes loading-dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-/* ERROR Y TIEMPO DE ESPERA AGOTADO */
-.analysis-error{margin:8px 0;padding:12px;border:2px solid #dc2626;border-radius:5px;background:#2b1111;color:#ff7777;font-size:17px;font-weight:800;text-align:center;line-height:1.4}
-.analysis-error.timeout-error{padding:22px 12px;border:3px solid #ef4444;background:#3b1111;color:#ff8585;font-size:clamp(21px,3vw,30px);font-weight:900;text-transform:uppercase;box-shadow:0 2px 8px rgba(220,38,38,.2)}
-/* RESPONSIVE */
-@media(max-width:900px){.analysis-data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.analysis-header{align-items:flex-start;flex-direction:column}.analysis-data-grid,.pending-list,.recommendations-list{grid-template-columns:1fr}.analysis-data-full{grid-column:auto}.analysis-actions{flex-direction:column}.analysis-actions a,.analysis-actions button{width:100%}.analysis-loading{min-height:150px}}
-/* SCROLL VERTICAL DEL ANALISIS */
-html,body{min-height:100%;overflow-y:auto}
-.incident-analysis-container{width:100%;max-width:1600px;margin:0 auto;padding:5px 8px;font-family:Arial,sans-serif;color:#f1f1f1;background:#000;overflow-y:auto;max-height:calc(100vh - 20px);scrollbar-width:thin;scrollbar-color:#a52a50 #171717}
-/* SCROLL PARA NAVEGADORES CHROMIUM */
-.incident-analysis-container::-webkit-scrollbar{width:9px}
-.incident-analysis-container::-webkit-scrollbar-track{background:#171717;border-radius:5px}
-.incident-analysis-container::-webkit-scrollbar-thumb{background:#a52a50;border-radius:5px}
-.incident-analysis-container::-webkit-scrollbar-thumb:hover{background:#d04b75}
+
+/* ANALISIS DE INCIDENTES - UNSA | DOS PANELES MODO OSCURO */
+.analysis-workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:7px;width:100%;height:calc(100vh - 65px);min-height:500px;margin:0;padding:4px 6px 0;background:#000;color:#f1f1f1;font-family:Arial,sans-serif;font-size:15px;box-sizing:border-box}
+.analysis-workspace *{box-sizing:border-box}
+.analysis-chat-panel,.analysis-documents-panel{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:#151515;border:1px solid #383838;border-radius:5px}
+/* ENCABEZADOS */
+.analysis-panel-header{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-shrink:0;padding:9px 12px;border-bottom:1px solid #383838;background:#171717}
+.analysis-panel-header h1,.analysis-panel-header h2{margin:0;color:#f0a5ba;font-size:19px;font-weight:700}
+.analysis-panel-header p{margin:3px 0 0;color:#bbb;font-size:15px}
+.analysis-back-button{padding:6px 9px;border:1px solid #a52a50;border-radius:4px;color:#f0a5ba;text-decoration:none;font-size:15px;white-space:nowrap}
+.analysis-back-button:hover{background:#351b26}
+/* CHAT */
+.analysis-messages{display:flex;flex:1;flex-direction:column;gap:10px;min-height:0;padding:12px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#a52a50 #171717}
+.analysis-empty-chat{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;margin:auto;text-align:center;color:#aaa}
+.analysis-empty-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin-bottom:8px;border:1px solid #713047;border-radius:50%;background:#351b26;color:#f0a5ba;font-size:25px}
+.analysis-empty-chat h2{margin:0 0 5px;color:#f0a5ba;font-size:18px}
+.analysis-empty-chat p{max-width:320px;margin:0;color:#bbb;font-size:15px;line-height:1.4}
+.chat-message{display:flex;flex-direction:column;gap:4px;max-width:90%;animation:message-appear .2s ease}
+.user-message{align-self:flex-end;align-items:flex-end}
+.assistant-message{align-self:flex-start;width:100%;max-width:100%}
+.message-role{color:#f0a5ba;font-size:15px;font-weight:700}
+.message-content{padding:9px 11px;border:1px solid #393939;border-radius:6px;color:#eee;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.user-message .message-content{background:#351b26;border-color:#713047;border-bottom-right-radius:2px}
+.assistant-message .message-content{background:#202020;border-bottom-left-radius:2px}
+.message-footer{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.message-sources-button{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid #713047;border-radius:4px;background:#211820;color:#f0a5ba;font-size:15px;cursor:pointer}
+.message-sources-button:hover,.message-sources-button.active{background:#512238;border-color:#d04b75}
+.message-actions{display:flex;flex-wrap:wrap;gap:4px}
+.message-action-label{padding:5px 7px;border:1px solid #49303a;border-radius:4px;background:#211820;color:#e8b4c4;font-size:15px}
+.analysis-composer{display:flex;align-items:flex-end;gap:6px;flex-shrink:0;margin:0 8px;padding:6px;border:1px solid #49303a;border-radius:5px;background:#1b1b1b}
+.analysis-composer textarea{flex:1;width:0;min-width:0;max-height:110px;min-height:38px;padding:7px;border:0;outline:0;resize:vertical;background:transparent;color:#eee;font-family:Arial,sans-serif;font-size:15px}
+.analysis-composer textarea::placeholder{color:#999;font-size:15px}
+.analysis-composer button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:6px 10px;border:1px solid #a52a50;border-radius:4px;background:#800020;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.analysis-composer button:hover{background:#a52a50}
+.analysis-composer button:disabled{opacity:.5;cursor:not-allowed}
+.analysis-chat-note{flex-shrink:0;margin:4px 8px 5px;color:#aaa;font-size:15px;text-align:center}
+/* CARGA Y ERRORES */
+.analysis-loading{display:flex;align-items:center;gap:6px;flex-shrink:0;padding:6px 12px;color:#e8b4c4;font-size:15px}
+.analysis-loading-dots{width:8px;height:8px;flex-shrink:0;border-radius:50%;background:#e05a83;animation:loading-pulse 1s infinite}
+.analysis-error{flex-shrink:0;margin:5px 8px;padding:7px;border:1px solid #dc2626;border-radius:5px;background:#2b1111;color:#ff8585;font-size:15px;font-weight:700;line-height:1.4;text-align:center}
+/* PANEL DE BASE DOCUMENTAL */
+.analysis-documents-content{flex:1;min-height:0;padding:12px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#a52a50 #171717}
+.documents-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;max-width:340px;margin:auto;text-align:center;color:#aaa}
+.documents-empty-icon{margin-bottom:8px;color:#f0a5ba;font-size:30px}
+.documents-empty h3{margin:0 0 5px;color:#f0a5ba;font-size:17px}
+.documents-empty p{margin:0;font-size:15px;line-height:1.45}
+.documents-results-count{margin:0 0 9px;color:#f0a5ba;font-size:15px;font-weight:700}
+.document-fragment{margin-bottom:8px;padding:10px;border:1px solid #393939;border-left:3px solid #a52a50;border-radius:5px;background:#1c1c1c}
+.fragment-number{color:#e08aa5;font-size:15px;font-weight:700;letter-spacing:.03em}
+.fragment-title{margin:5px 0 7px;color:#f0a5ba;font-size:16px;line-height:1.4}
+.fragment-metadata{padding:7px;border:1px solid #333;border-radius:4px;background:#171717}
+.fragment-meta-line{margin:3px 0;color:#bbb;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.fragment-meta-line strong{color:#f0a5ba}
+.fragment-content{margin:7px 0 0;color:#e5e5e5;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.documents-no-results{padding:8px;border:1px dashed #555;border-radius:4px;background:#1c1c1c;color:#ccc;font-size:15px;line-height:1.4}
+/* SCROLLBARS */
+.analysis-messages::-webkit-scrollbar,.analysis-documents-content::-webkit-scrollbar{width:6px}
+.analysis-messages::-webkit-scrollbar-track,.analysis-documents-content::-webkit-scrollbar-track{background:#171717}
+.analysis-messages::-webkit-scrollbar-thumb,.analysis-documents-content::-webkit-scrollbar-thumb{background:#a52a50;border-radius:5px}
+.analysis-messages::-webkit-scrollbar-thumb:hover,.analysis-documents-content::-webkit-scrollbar-thumb:hover{background:#d04b75}
+/* ANIMACIONES */
+@keyframes message-appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes loading-pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+/* ESTADOS Y RESPONSIVE */
+[hidden]{display:none!important}
+@media(max-width:900px){
+    .analysis-workspace{grid-template-columns:minmax(0,1fr);height:auto;min-height:calc(100vh - 65px);padding-bottom:0}
+    .analysis-chat-panel{height:65vh;min-height:450px}
+    .analysis-documents-panel{min-height:350px}
+    .analysis-documents-content{max-height:60vh}
+}
+@media(max-width:600px){
+    .analysis-workspace{gap:6px;padding:4px 4px 0}
+    .analysis-panel-header{padding:8px}
+    .analysis-panel-header h1,.analysis-panel-header h2{font-size:17px}
+    .analysis-messages{padding:9px}
+    .chat-message{max-width:96%}
+    .analysis-composer{margin:0 5px;padding:5px}
+    .analysis-composer button{padding:6px}
+    .analysis-documents-content{padding:9px}
+}
