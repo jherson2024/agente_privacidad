@@ -1,13 +1,45 @@
 
-from flask import Blueprint, render_template, request, current_app, jsonify, url_for
+import json
 import requests
+from flask import Blueprint, render_template, request, current_app, jsonify, url_for, session, redirect
 from app.services.incident_service import get_all_incidents, get_incident_by_id, convertir_valores_json
+from app.services.incident_crud_service import listar_incidentes, registrar_incidente, modificar_incidente, eliminar_incidente
+from app.services.incident_attachment_service import listar_adjuntos, registrar_adjunto, modificar_adjunto, eliminar_adjunto
 from app.services.analysis_service import analizar_incidente
 from app.services.documentos_service import guardar_pdf_grupo
 from app.services.analisis_respuesta_service import procesar_respuesta_ia
+from app.services.incident_action_service import registrar_accion
+from flask import send_file
+from app.services.incident_attachment_service import obtener_adjunto, obtener_ruta_documento
+from app.services.incident_action_service import modificar_accion, eliminar_accion
 
 pages_bp = Blueprint("pages", __name__)
-
+def _obtener_user_id():
+    user_id = session.get("user_id")
+    if not user_id:
+        raise ValueError("No se encontró el usuario autenticado en la sesión.")
+    return user_id
+def _obtener_datos_formulario():
+    datos = request.form.to_dict()
+    datos.pop("incident_id", None)
+    campos_booleanos = {"involves_personal_data"}
+    campos_enteros = {"num_affected_subjects"}
+    campos_json = {"affected_data_types", "security_measures_adopted", "affected_cid"}
+    for campo in campos_booleanos:
+        if campo in datos:
+            datos[campo] = datos[campo].strip().lower() in ("true", "1", "on", "si", "sí")
+    for campo in campos_enteros:
+        if campo in datos:
+            valor = datos[campo].strip()
+            datos[campo] = int(valor) if valor else None
+    for campo in campos_json:
+        if campo in datos:
+            valor = datos[campo].strip()
+            datos[campo] = json.loads(valor) if valor else []
+    for campo, valor in datos.items():
+        if valor == "":
+            datos[campo] = None
+    return datos
 # 1. Panel principal
 @pages_bp.route("/")
 @pages_bp.route("/panel")
@@ -19,14 +51,18 @@ def panel_principal():
         "tipo": request.args.get("tipo", ""),
         "fecha": request.args.get("fecha", "")
     }
-    return render_template(
-        "panel_principal.html",
-        resumen={"abiertos": 0, "criticos": 0, "en_proceso": 0, "cerrados": 0},
-        prioritarios=[],
-        incidentes=[],
-        filtros=filtros
-    )
-
+    try:
+        incidentes = listar_incidentes()
+        resumen = {
+            "abiertos": sum(1 for i in incidentes if i.get("status") == "ABIERTO"),
+            "criticos": sum(1 for i in incidentes if i.get("severity") == "CRÍTICA"),
+            "en_proceso": sum(1 for i in incidentes if i.get("status") == "EN PROCESO"),
+            "cerrados": sum(1 for i in incidentes if i.get("status") == "CERRADO")
+        }
+        return render_template("panel_principal.html", resumen=resumen, prioritarios=[], incidentes=incidentes, filtros=filtros)
+    except Exception:
+        current_app.logger.exception("Error al cargar el panel principal.")
+        return render_template("panel_principal.html", resumen={}, prioritarios=[], incidentes=[], filtros=filtros), 500
 # 2. Gestión y lista de incidentes
 @pages_bp.route("/incidentes")
 @pages_bp.route("/incidentes/lista")
@@ -38,31 +74,21 @@ def lista_incidentes():
         "tipo": request.args.get("tipo", ""),
         "fecha": request.args.get("fecha", "")
     }
-    return render_template("lista_incidentes.html", incidentes=[], filtros=filtros)
-
+    try:
+        incidentes = listar_incidentes()
+        return render_template("lista_incidentes.html", incidentes=incidentes, filtros=filtros)
+    except Exception:
+        current_app.logger.exception("Error al listar los incidentes.")
+        return render_template("lista_incidentes.html", incidentes=[], filtros=filtros), 500
 # 3. Mostrar página de análisis
 @pages_bp.route("/incidentes/analisis", methods=["GET", "POST"])
 @pages_bp.route("/incidentes/analisis/<int:incident_id>", methods=["GET", "POST"])
 def analisis_incidente(incident_id=None):
-    descripcion = (
-        request.form.get("descripcion", "").strip()
-        if request.method == "POST"
-        else request.args.get("descripcion", "").strip()
-    )
+    descripcion = request.form.get("descripcion", "").strip() if request.method == "POST" else request.args.get("descripcion", "").strip()
     error = None
     if request.method == "POST" and not descripcion:
         error = "Debes ingresar una descripción del incidente."
-    return render_template(
-        "analisis_incidente.html",
-        analisis={},
-        incidente={},
-        fundamento_documental=[],
-        incident_id=incident_id,
-        descripcion=descripcion,
-        error=error,
-        procesando=bool(descripcion)
-    )
-
+    return render_template("analisis_incidente.html", analisis={}, incidente={}, fundamento_documental=[], incident_id=incident_id, descripcion=descripcion, error=error, procesando=bool(descripcion))
 # 4. Vista de incidentes similares
 @pages_bp.route("/incidentes/similares", methods=["GET"])
 def vista_incidentes_similares():
@@ -72,14 +98,7 @@ def vista_incidentes_similares():
         url_regreso = url_for("pages.analisis_incidente", incident_id=incident_id)
     else:
         url_regreso = url_for("pages.analisis_incidente", descripcion=descripcion)
-    return render_template(
-        "incidentes_similares.html",
-        descripcion=descripcion,
-        incident_id=incident_id,
-        url_regreso=url_regreso,
-        api_url=url_for("incidents.api_incidentes_similares")
-    )
-
+    return render_template("incidentes_similares.html", descripcion=descripcion, incident_id=incident_id, url_regreso=url_regreso, api_url=url_for("incidents.api_incidentes_similares"))
 # 5. Procesar análisis con IA
 @pages_bp.route("/incidentes/analisis/procesar", methods=["POST"])
 def procesar_analisis_incidente():
@@ -108,10 +127,7 @@ def procesar_analisis_incidente():
         }), 200
     except requests.exceptions.Timeout:
         current_app.logger.warning("Se agotó el tiempo de espera al consultar Ollama.")
-        return jsonify({
-            "timeout": True,
-            "error": "EL TIEMPO DE ESPERA DE LA IA HA EXPIRADO. Ollama no respondió dentro del tiempo permitido."
-        }), 504
+        return jsonify({"timeout": True, "error": "EL TIEMPO DE ESPERA DE LA IA HA EXPIRADO. Ollama no respondió dentro del tiempo permitido."}), 504
     except requests.exceptions.RequestException:
         current_app.logger.exception("Error al comunicarse con Ollama.")
         return jsonify({"error": "No se pudo conectar con Ollama. Verifica que esté ejecutándose."}), 503
@@ -121,7 +137,6 @@ def procesar_analisis_incidente():
     except Exception:
         current_app.logger.exception("Error al analizar el incidente con IA.")
         return jsonify({"error": "No se pudo completar el análisis. Inténtalo nuevamente."}), 500
-
 # 6. Subir y guardar PDF institucional por grupo
 @pages_bp.route("/documentos/grupo/subir", methods=["POST"])
 def subir_documento_grupo():
@@ -144,93 +159,76 @@ def subir_documento_grupo():
         return jsonify({"success": False, "error": str(error)}), 400
     except Exception:
         current_app.logger.exception("Error al guardar el PDF del grupo.")
-        return jsonify({
-            "success": False,
-            "error": "No se pudo guardar el documento PDF."
-        }), 500
-
+        return jsonify({"success": False, "error": "No se pudo guardar el documento PDF."}), 500
 # 7. Chat con agente IA
 @pages_bp.route("/agente/chat")
 def chat_agente():
     return render_template("chat_agente.html")
-
 # 8. Formulario de registro
 @pages_bp.route("/incidentes/nuevo")
 def formulario_incidente():
-    return render_template(
-        "formulario_incidente.html",
-        incidente=None,
-        error=None,
-        resultado=None
-    )
-
+    return render_template("formulario_incidente.html", incidente=None, error=None, resultado=None)
 # 9. Formulario de edición
 @pages_bp.route("/incidentes/editar/<int:incident_id>")
 def editar_incidente(incident_id):
     try:
         incidente = get_incident_by_id(incident_id)
         if not incidente:
-            return render_template(
-                "formulario_incidente.html",
-                incidente=None,
-                incident_id=None,
-                error="No se encontró el incidente solicitado.",
-                resultado=None
-            ), 404
-        return render_template(
-            "formulario_incidente.html",
-            incidente=incidente,
-            incident_id=incident_id,
-            error=None,
-            resultado=None
-        )
+            return render_template("formulario_incidente.html", incidente=None, incident_id=None, error="No se encontró el incidente solicitado.", resultado=None), 404
+        return render_template("formulario_incidente.html", incidente=incidente, incident_id=incident_id, error=None, resultado=None)
     except Exception:
         current_app.logger.exception("Error al cargar el incidente para editar.")
-        return render_template(
-            "formulario_incidente.html",
-            incidente=None,
-            incident_id=incident_id,
-            error="No se pudo cargar la información del incidente.",
-            resultado=None
-        ), 500
-
-# 10. Guardado de incidentes
+        return render_template("formulario_incidente.html", incidente=None, incident_id=incident_id, error="No se pudo cargar la información del incidente.", resultado=None), 500
+# 10. Guardar o actualizar incidente
 @pages_bp.route("/incidentes/guardar", methods=["POST"])
 def guardar_incidente():
-    return render_template(
-        "formulario_incidente.html",
-        incidente=request.form,
-        error="El guardado en la base de datos todavía no está implementado.",
-        resultado=None
-    )
-
-# 11. Historial del incidente
+    try:
+        user_id = _obtener_user_id()
+        datos = _obtener_datos_formulario()
+        incident_id = request.form.get("incident_id", type=int)
+        if incident_id:
+            modificar_incidente(incident_id, datos, user_id)
+        else:
+            incidente = registrar_incidente(datos, user_id)
+            incident_id = incidente["id"]
+        return redirect(url_for("pages.historial_incidente", incident_id=incident_id))
+    except (ValueError, json.JSONDecodeError) as error:
+        current_app.logger.warning("Datos de incidente no válidos: %s", error)
+        incidente = request.form.to_dict()
+        return render_template("formulario_incidente.html", incidente=incidente, incident_id=request.form.get("incident_id", type=int), error=str(error), resultado=None), 400
+    except Exception:
+        current_app.logger.exception("Error al guardar el incidente.")
+        return render_template("formulario_incidente.html", incidente=request.form, incident_id=request.form.get("incident_id", type=int), error="No se pudo guardar el incidente.", resultado=None), 500
+# 11. Eliminar incidente (eliminación lógica)
+@pages_bp.route("/incidentes/eliminar/<int:incident_id>", methods=["POST"])
+def ruta_eliminar_incidente(incident_id):
+    try:
+        eliminar_incidente(incident_id, _obtener_user_id())
+        return jsonify({"success": True, "mensaje": "Incidente eliminado correctamente."}), 200
+    except ValueError as error:
+        return jsonify({"success": False, "error": str(error)}), 400
+    except Exception:
+        current_app.logger.exception("Error al eliminar el incidente.")
+        return jsonify({"success": False, "error": "No se pudo eliminar el incidente."}), 500
+# 12. Historial del incidente
 @pages_bp.route("/incidentes/historial/<int:incident_id>")
 def historial_incidente(incident_id):
     connection = None
     try:
         incidente = get_incident_by_id(incident_id)
         if not incidente:
-            return render_template(
-                "historial_incidente.html",
-                incidente=None,
-                historial=[],
-                acciones=[]
-            ), 404
+            return render_template("historial_incidente.html", incidente=None, historial=[], acciones=[], adjuntos=[]), 404
         from app.database import get_db_connection
         connection = get_db_connection()
         with connection.cursor() as cursor:
             cursor.execute("""
-                SELECT id, event_type, changed_at, actor,
-                       description, recipients_snapshot, changed_by_id
+                SELECT id, event_type, changed_at, actor, description,
+                       recipients_snapshot, changed_by_id
                 FROM demo.core_incidenthistory
                 WHERE incident_id = %s
                 ORDER BY changed_at DESC, id DESC;
             """, (incident_id,))
-            historial = [
-                convertir_valores_json(dict(evento))
-                for evento in cursor.fetchall()
-            ]
+            historial = [convertir_valores_json(dict(evento)) for evento in cursor.fetchall()]
             cursor.execute("""
                 SELECT id, incident_id, action_type, responsible,
                        action_date, description, evidence, position
@@ -238,24 +236,121 @@ def historial_incidente(incident_id):
                 WHERE incident_id = %s
                 ORDER BY position ASC, action_date ASC, id ASC;
             """, (incident_id,))
-            acciones = [
-                convertir_valores_json(dict(accion))
-                for accion in cursor.fetchall()
-            ]
-        return render_template(
-            "historial_incidente.html",
-            incidente=incidente,
-            historial=historial,
-            acciones=acciones
-        )
+            acciones = [convertir_valores_json(dict(accion)) for accion in cursor.fetchall()]
+        adjuntos = listar_adjuntos(incident_id)
+        adjuntos = [convertir_valores_json(dict(adjunto)) for adjunto in adjuntos]
+        return render_template("historial_incidente.html", incidente=incidente, historial=historial, acciones=acciones, adjuntos=adjuntos)
     except Exception:
         current_app.logger.exception("Error al cargar el expediente del incidente.")
-        return render_template(
-            "historial_incidente.html",
-            incidente=None,
-            historial=[],
-            acciones=[]
-        ), 500
+        return render_template("historial_incidente.html", incidente=None, historial=[], acciones=[], adjuntos=[]), 500
     finally:
         if connection:
             connection.close()
+# 13. Subir adjunto al incidente
+@pages_bp.route("/incidentes/<int:incident_id>/adjuntos/subir", methods=["POST"])
+def ruta_subir_adjunto(incident_id):
+    try:
+        adjunto = registrar_adjunto(incident_id, request.files.get("archivo"), _obtener_user_id())
+        return jsonify({"success": True, "mensaje": "Documento adjuntado correctamente.", "adjunto": convertir_valores_json(dict(adjunto))}), 201
+    except ValueError as error:
+        return jsonify({"success": False, "error": str(error)}), 400
+    except Exception:
+        current_app.logger.exception("Error al subir el adjunto.")
+        return jsonify({"success": False, "error": "No se pudo subir el documento."}), 500
+# 14. Modificar adjunto
+@pages_bp.route("/incidentes/adjuntos/<int:attachment_id>/modificar", methods=["POST"])
+def ruta_modificar_adjunto(attachment_id):
+    try:
+        adjunto = modificar_adjunto(attachment_id, request.files.get("archivo"), request.form.get("file_name"), _obtener_user_id())
+        return jsonify({"success": True, "adjunto": convertir_valores_json(dict(adjunto))}), 200
+    except ValueError as error:
+        return jsonify({"success": False, "error": str(error)}), 400
+    except Exception:
+        current_app.logger.exception("Error al modificar el adjunto.")
+        return jsonify({"success": False, "error": "No se pudo modificar el documento."}), 500
+# 15. Eliminar adjunto
+@pages_bp.route("/incidentes/adjuntos/<int:attachment_id>/eliminar", methods=["POST"])
+def ruta_eliminar_adjunto(attachment_id):
+    try:
+        eliminar_adjunto(attachment_id, _obtener_user_id())
+        return jsonify({"success": True, "mensaje": "Documento eliminado correctamente."}), 200
+    except ValueError as error:
+        return jsonify({"success": False, "error": str(error)}), 400
+    except Exception:
+        current_app.logger.exception("Error al eliminar el adjunto.")
+        return jsonify({"success": False, "error": "No se pudo eliminar el documento."}), 500
+
+# 16. Descargar o abrir documento adjunto
+@pages_bp.route("/incidentes/adjuntos/<int:attachment_id>/descargar")
+def descargar_adjunto(attachment_id):
+    try:
+        adjunto = obtener_adjunto(attachment_id)
+        if not adjunto:
+            return jsonify({"success": False, "error": "Documento no encontrado."}), 404
+        ruta = obtener_ruta_documento(attachment_id)
+        if not ruta:
+            return jsonify({"success": False, "error": "El archivo no existe en el servidor."}), 404
+        return send_file(ruta, as_attachment=False, download_name=adjunto["file_name"])
+    except Exception:
+        current_app.logger.exception("Error al abrir el documento.")
+        return jsonify({"success": False, "error": "No se pudo abrir el documento."}), 500
+# 17. Modificar acción
+@pages_bp.route("/incidentes/acciones/<int:action_id>/modificar", methods=["POST"])
+def ruta_modificar_accion(action_id):
+    try:
+        datos = request.get_json(silent=True)
+        if not isinstance(datos, dict) or not datos:
+            return jsonify({"success": False, "error": "No se recibieron datos válidos."}), 400
+        user_id = _obtener_user_id()
+        accion = modificar_accion(action_id, datos, user_id)
+        return jsonify({
+            "success": True,
+            "mensaje": "Acción modificada correctamente.",
+            "accion": convertir_valores_json(dict(accion))
+        }), 200
+    except ValueError as error:
+        return jsonify({"success": False, "error": str(error)}), 400
+    except Exception:
+        current_app.logger.exception("Error al modificar la acción.")
+        return jsonify({"success": False, "error": "No se pudo modificar la acción."}), 500
+# 18. Eliminar acción
+@pages_bp.route("/incidentes/acciones/<int:action_id>/eliminar", methods=["POST"])
+def ruta_eliminar_accion(action_id):
+    try:
+        user_id = _obtener_user_id()
+        eliminar_accion(action_id, user_id)
+        return jsonify({
+            "success": True,
+            "mensaje": "Acción eliminada correctamente."
+        }), 200
+    except ValueError as error:
+        return jsonify({"success": False, "error": str(error)}), 400
+    except Exception:
+        current_app.logger.exception("Error al eliminar la acción.")
+        return jsonify({"success": False, "error": "No se pudo eliminar la acción."}), 500
+
+# Registrar una acción en el incidente
+@pages_bp.route("/incidentes/<int:incident_id>/acciones/agregar", methods=["POST"])
+def ruta_registrar_accion(incident_id):
+    try:
+        datos = request.get_json(silent=True) or request.form.to_dict()
+        accion = registrar_accion(
+            incident_id=incident_id,
+            action_type=datos.get("action_type"),
+            description=datos.get("description"),
+            responsible=datos.get("responsible"),
+            action_date=datos.get("action_date") or None,
+            evidence=datos.get("evidence"),
+            position=int(datos.get("position") or 0),
+            user_id=_obtener_user_id()
+        )
+        return jsonify({
+            "success": True,
+            "mensaje": "Acción registrada correctamente.",
+            "accion": convertir_valores_json(dict(accion))
+        }), 201
+    except ValueError as error:
+        return jsonify({"success": False, "error": str(error)}), 400
+    except Exception:
+        current_app.logger.exception("Error al registrar la acción.")
+        return jsonify({"success": False, "error": "No se pudo registrar la acción."}), 500

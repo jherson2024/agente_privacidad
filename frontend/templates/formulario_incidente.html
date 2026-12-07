@@ -2,16 +2,16 @@
 {% extends "base.html" %}
 {% block title %}{% if incidente %}Editar incidente{% else %}Registro de incidente{% endif %} | UNSA{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/formulario_incidente.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/formulario_incidente.css') }}?v=5">
 {% endblock %}
 {% block content %}
 <div class="incident-form-container">
     <header class="incident-form-header">
         <div>
-            <h1>{% if incidente %}Editar incidente{% else %}Registro de incidente{% endif %}</h1>
+            <p class="incident-form-title">{% if incidente %}Editar incidente{% else %}Registro de incidente{% endif %}</p>
             <p>{% if incidente %}Modifica la información del incidente seleccionado.{% else %}Completa la información del incidente de seguridad para su registro y seguimiento.{% endif %}</p>
         </div>
-        <a href="{{ url_for('pages.pagina_principal') }}" class="btn-back">← Volver a incidentes</a>
+        <a href="{{ url_for('pages.historial_incidente', incident_id=incidente.id) }}" class="btn-back">← Volver al incidente</a>
     </header>
     {% if error %}<div class="form-alert form-alert-error">{{ error }}</div>{% endif %}
     {% if resultado %}<div class="form-alert form-alert-success">{{ resultado }}</div>{% endif %}
@@ -22,7 +22,13 @@
         {% endif %}
         <p class="form-legend"><span class="required-label">*</span> Campos obligatorios.</p>
         <section class="incident-form-section">
-            <div class="form-section-heading"><span class="form-section-number">01</span><div><h2>Datos del representante</h2><p>Información de la persona que reporta el incidente.</p></div></div>
+            <div class="form-section-heading">
+                <span class="form-section-number">01</span>
+                <div>
+                    <p class="form-section-title">Datos del representante</p>
+                    <p>Información de la persona que reporta el incidente.</p>
+                </div>
+            </div>
             <div class="form-grid">
                 <div class="form-field"><label for="rep_document_number">Documento de identidad</label><input type="text" id="rep_document_number" name="rep_document_number" maxlength="20" value="{{ incidente.rep_document_number if incidente else '' }}"></div>
                 <div class="form-field"><label for="rep_document_expiry">Vencimiento del documento</label><input type="date" id="rep_document_expiry" name="rep_document_expiry" value="{{ incidente.rep_document_expiry if incidente else '' }}"></div>
@@ -35,7 +41,13 @@
             </div>
         </section>
         <section class="incident-form-section">
-            <div class="form-section-heading"><span class="form-section-number">02</span><div><h2>Datos de la entidad</h2><p>Información de la entidad donde ocurrió el incidente.</p></div></div>
+            <div class="form-section-heading">
+                <span class="form-section-number">02</span>
+                <div>
+                    <p class="form-section-title">Datos de la entidad</p>
+                    <p>Información de la entidad donde ocurrió el incidente.</p>
+                </div>
+            </div>
             <div class="form-grid">
                 <div class="form-field">
                     <label for="entity_type">Tipo de entidad</label>
@@ -63,7 +75,13 @@
             </div>
         </section>
         <section class="incident-form-section">
-            <div class="form-section-heading"><span class="form-section-number">03</span><div><h2>Información del incidente</h2><p>Identificación, clasificación y descripción del incidente.</p></div></div>
+            <div class="form-section-heading">
+                <span class="form-section-number">03</span>
+                <div>
+                    <p class="form-section-title">Información del incidente</p>
+                    <p>Identificación, clasificación y descripción del incidente.</p>
+                </div>
+            </div>
             <div class="form-grid">
                 <div class="form-field form-field-full"><label for="title">Título del incidente <span class="required-label">*</span></label><input type="text" id="title" name="title" maxlength="150" value="{{ incidente.title if incidente else '' }}" required></div>
                 <div class="form-field">
@@ -120,7 +138,13 @@
             </div>
         </section>
         <section class="incident-form-section">
-            <div class="form-section-heading"><span class="form-section-number">04</span><div><h2>Datos personales afectados</h2><p>Información sobre los datos y personas posiblemente comprometidos.</p></div></div>
+            <div class="form-section-heading">
+                <span class="form-section-number">04</span>
+                <div>
+                    <p class="form-section-title">Datos personales afectados</p>
+                    <p>Información sobre los datos y personas posiblemente comprometidos.</p>
+                </div>
+            </div>
             <div class="form-grid">
                 <div class="form-field"><label for="affected_treatment">Tratamiento de datos afectado</label><input type="text" id="affected_treatment" name="affected_treatment" maxlength="200" value="{{ incidente.affected_treatment if incidente else '' }}"></div>
                 <div class="form-field"><label for="num_affected_subjects">Número estimado de personas afectadas</label><input type="number" id="num_affected_subjects" name="num_affected_subjects" min="0" value="{{ incidente.num_affected_subjects if incidente and incidente.num_affected_subjects is not none else '' }}"></div>
@@ -128,7 +152,13 @@
             </div>
         </section>
         <section class="incident-form-section">
-            <div class="form-section-heading"><span class="form-section-number">05</span><div><h2>Contacto de protección de datos</h2><p>Datos de contacto del responsable de protección de datos.</p></div></div>
+            <div class="form-section-heading">
+                <span class="form-section-number">05</span>
+                <div>
+                    <p class="form-section-title">Contacto de protección de datos</p>
+                    <p>Datos de contacto del responsable de protección de datos.</p>
+                </div>
+            </div>
             <div class="form-grid">
                 <div class="form-field"><label for="dpo_contact_name">Nombre del contacto</label><input type="text" id="dpo_contact_name" name="dpo_contact_name" maxlength="150" value="{{ incidente.dpo_contact_name if incidente else '' }}"></div>
                 <div class="form-field"><label for="dpo_contact_email">Correo electrónico</label><input type="email" id="dpo_contact_email" name="dpo_contact_email" maxlength="254" value="{{ incidente.dpo_contact_email if incidente else '' }}"></div>
@@ -136,7 +166,13 @@
             </div>
         </section>
         <section class="incident-form-section">
-            <div class="form-section-heading"><span class="form-section-number">06</span><div><h2>Medidas de seguridad</h2><p>Registra las medidas adoptadas frente al incidente.</p></div></div>
+            <div class="form-section-heading">
+                <span class="form-section-number">06</span>
+                <div>
+                    <p class="form-section-title">Medidas de seguridad</p>
+                    <p>Registra las medidas adoptadas frente al incidente.</p>
+                </div>
+            </div>
             <div class="form-grid">
                 <div class="form-field">
                     <label for="measure_updated_registry">¿Actualizó el registro de incidentes?</label>
@@ -197,7 +233,13 @@
             </div>
         </section>
         <section class="incident-form-section">
-            <div class="form-section-heading"><span class="form-section-number">07</span><div><h2>Documentos y evidencias</h2><p>Adjunta uno o varios archivos que respalden el reporte.</p></div></div>
+            <div class="form-section-heading">
+                <span class="form-section-number">07</span>
+                <div>
+                    <p class="form-section-title">Documentos y evidencias</p>
+                    <p>Adjunta uno o varios archivos que respalden el reporte.</p>
+                </div>
+            </div>
             <div class="form-grid">
                 <div class="form-field form-field-full">
                     <label for="attachments">Seleccionar documentos y evidencias</label>

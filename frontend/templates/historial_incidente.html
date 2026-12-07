@@ -1,355 +1,363 @@
 
 {% extends "base.html" %}
-{% block title %}Análisis del incidente | UNSA{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/analisis_incidente.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/historial_incidente.css') }}?v=4">
 {% endblock %}
+{% block title %}Expediente del incidente{% endblock %}
 {% block content %}
-<div class="analysis-workspace"
-     id="analysis-container"
-     data-procesando="{{ 'true' if procesando else 'false' }}"
-     data-descripcion="{{ descripcion|e }}"
-     data-incident-id="{{ incident_id or '' }}"
-     data-url-inicial="{{ url_for('pages.procesar_analisis_incidente') }}"
-     data-url-chat="{{ url_for('incidents.conversar_analisis') }}"
-     data-url-similares="{{ url_for('pages.vista_incidentes_similares') }}"
-     data-url-registro="/incidentes/nuevo"
-     data-url-plantilla="{{ url_for('static', filename='documentos/plantilla_medida_correctiva.pdf') }}"
-     data-url-procedimiento="{{ url_for('static', filename='documentos/procedimiento_medida_correctiva.pdf') }}">
-    <!-- PANEL IZQUIERDO: CHAT -->
-    <section class="analysis-chat-panel">
-        <header class="analysis-panel-header">
+<div class="incident-history-container">
+{% if incidente %}
+    <section class="incident-history-summary">
+        <div class="incident-history-summary-header">
             <div>
-                <h1>Agente de privacidad</h1>
-                <p>Consulta y analiza incidentes con apoyo documental</p>
+                <span class="incident-history-label">Código del incidente</span>
+                <h2>{{ incidente.incident_code or 'Sin código' }}</h2>
             </div>
-            <a href="{{ url_for('pages.panel_principal') }}" class="analysis-back-button">← Volver</a>
-        </header>
-        <div class="analysis-messages" id="analysis-messages" aria-live="polite">
-            <div class="analysis-empty-chat" id="analysis-empty-chat">
-                <div class="analysis-empty-icon">✦</div>
-                <h2>Asistente de privacidad</h2>
-                <p>Estoy listo para analizar el incidente y ayudarte con consultas sobre su gestión.</p>
+            <div class="incident-history-header-actions">
+                <a href="{{ url_for('pages.editar_incidente', incident_id=incidente.id) }}"
+                class="incident-history-edit-btn">
+                    <i class="fa-solid fa-pen"></i> Editar
+                </a>
+                <span class="incident-history-status">
+                    {{ incidente.status or 'Sin estado' }}
+                </span>
             </div>
         </div>
-        <div class="analysis-error" id="analysis-error" hidden></div>
-        <div class="analysis-loading" id="analysis-loading" hidden>
-            <span class="analysis-loading-dots"></span>
-            <span id="analysis-loading-text">El agente está analizando...</span>
+        <div class="incident-history-compact-data">
+            <p><strong>Título:</strong> {{ incidente.title or 'Sin información' }} <span>·</span> <strong>Tipo:</strong> {{ incidente.incident_type or 'Sin información' }}</p>
+            <p><strong>Fecha:</strong> {{ incidente.incident_date or 'Sin información' }} <span>·</span> <strong>Hora:</strong> {{ incidente.incident_time or 'Sin información' }} <span>·</span> <strong>Fecha de detección:</strong> {{ incidente.detection_date or 'Sin información' }}</p>
+            <p><strong>Severidad:</strong> {{ incidente.severity or 'Sin información' }} <span>·</span> <strong>Impacto:</strong> {{ incidente.impact or 'Sin información' }}</p>
+            <p><strong>Entidad afectada:</strong> {{ incidente.entity_name or 'Sin información' }} <span>·</span> <strong>RUC:</strong> {{ incidente.entity_ruc or 'Sin información' }}</p>
+            <p><strong>Departamento:</strong> {{ incidente.entity_department or 'Sin información' }} <span>·</span> <strong>Provincia:</strong> {{ incidente.entity_province or 'Sin información' }} <span>·</span> <strong>Distrito:</strong> {{ incidente.entity_district or 'Sin información' }}</p>
+            <p><strong>Datos personales involucrados:</strong> {% if incidente.involves_personal_data is sameas true %}Sí{% elif incidente.involves_personal_data is sameas false %}No{% else %}Por determinar{% endif %} <span>·</span> <strong>Personas afectadas:</strong> {{ incidente.num_affected_subjects if incidente.num_affected_subjects is not none else 'Sin información' }}</p>
+            <p><strong>Responsable:</strong> {{ incidente.assigned_to or 'Sin asignar' }} <span>·</span> <strong>Reportado por:</strong> {{ incidente.reported_by or 'Sin información' }}</p>
+            <p><strong>Sistema comprometido:</strong> {{ incidente.compromised_system or 'Sin información' }}</p>
+            <p><strong>URL afectada:</strong> {{ incidente.affected_url or 'Sin información' }}</p>
+            <p><strong>Contacto DPO:</strong> {{ incidente.dpo_contact_name or 'Sin información' }} <span>·</span> <strong>Correo:</strong> {{ incidente.dpo_contact_email or 'Sin información' }} <span>·</span> <strong>Teléfono:</strong> {{ incidente.dpo_contact_phone or 'Sin información' }}</p>
         </div>
-        <form class="analysis-composer" id="analysis-form">
-            <textarea id="analysis-input" rows="2" maxlength="2000"
-                      placeholder="Escribe tu consulta sobre el incidente..."
-                      aria-label="Mensaje para el agente"></textarea>
-            <button type="submit" id="analysis-send" aria-label="Enviar mensaje">
-                <span>Enviar</span>
-                <span>➤</span>
-            </button>
-        </form>
-        <p class="analysis-chat-note">Las respuestas se apoyan en la documentación recuperada por el sistema.</p>
+        <div class="incident-history-description">
+            <strong>Descripción del incidente</strong>
+            <p>{{ incidente.description or 'No se registró una descripción.' }}</p>
+        </div>
+        {% if incidente.affected_data_types %}
+        <div class="incident-history-description">
+            <strong>Tipos de datos afectados</strong>
+            <p>{{ incidente.affected_data_types|join(', ') if incidente.affected_data_types is iterable and incidente.affected_data_types is not string else incidente.affected_data_types }}</p>
+        </div>
+        {% endif %}
     </section>
-    <!-- PANEL DERECHO: BASE DOCUMENTAL -->
-    <aside class="analysis-documents-panel">
-        <header class="analysis-panel-header documents-header">
+    <section class="incident-history-documents">
+        <div class="incident-history-section-header">
             <div>
-                <h2>Base documental</h2>
-                <p>Fragmentos utilizados por el agente</p>
+                <h2><i class="fa-solid fa-folder-open"></i> Documentos y evidencias</h2>
+                <p>Archivos asociados a este incidente.</p>
             </div>
-        </header>
-        <div class="analysis-documents-content" id="analysis-documents-content">
-            <div class="documents-empty" id="documents-empty">
-                <div class="documents-empty-icon">◉</div>
-                <h3>Consulta documental</h3>
-                <p>Selecciona el icono del ojo de una respuesta para visualizar los fragmentos recuperados que la respaldan.</p>
-            </div>
-            <div id="analysis-fragments" hidden></div>
+            <span class="incident-history-count">{{ adjuntos|length }} documentos</span>
         </div>
-    </aside>
+        <details class="incident-form-toggle">
+            <summary title="Mostrar formulario para subir documento" aria-label="Mostrar formulario para subir documento">
+                <i class="fa-solid fa-plus"></i>
+            </summary>
+            <form id="formSubirAdjunto" enctype="multipart/form-data" style="margin-bottom:20px;">
+                <label for="archivoIncidente"><strong>Agregar documento o evidencia</strong></label>
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+                    <input type="file" id="archivoIncidente" name="archivo" required>
+                    <button type="submit" class="document-btn document-btn-primary"><i class="fa-solid fa-upload"></i> Subir documento</button>
+                </div>
+            </form>
+        </details>
+        <div id="mensajeAdjunto" role="status" aria-live="polite"></div>
+        {% if adjuntos %}
+        <div class="incident-history-document-grid">
+            {% for adjunto in adjuntos %}
+            <article class="incident-history-document-card" id="adjunto-{{ adjunto.id }}">
+                <div class="incident-history-document-info">
+                    <h3><i class="fa-solid fa-file-lines"></i> {{ adjunto.file_name }}</h3>
+                    <p><strong>Fecha:</strong> {{ adjunto.uploaded_at }}</p>
+                    <p><strong>Subido por:</strong> {{ adjunto.uploaded_by or 'Usuario no disponible' }}</p>
+                    <div class="incident-history-document-actions">
+                        <a href="/incidentes/adjuntos/{{ adjunto.id }}/descargar" target="_blank" rel="noopener" class="document-btn">
+                            <i class="fa-solid fa-eye"></i> Abrir
+                        </a>
+                        <button type="button" class="document-btn" onclick="editarAdjunto({{ adjunto.id }}, {{ adjunto.file_name|tojson }})">
+                            <i class="fa-solid fa-pen"></i> Editar
+                        </button>
+                        <button type="button" class="document-btn" onclick="eliminarAdjunto({{ adjunto.id }})">
+                            <i class="fa-solid fa-trash"></i> Eliminar
+                        </button>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="incident-history-empty">
+            <i class="fa-regular fa-folder-open"></i>
+            <h3>Sin documentos adjuntos</h3>
+            <p>Aún no se han cargado documentos o evidencias para este incidente.</p>
+        </div>
+        {% endif %}
+    </section>
+    <section class="incident-history-actions">
+        <div class="incident-history-section-header">
+            <div>
+                <h2><i class="fa-solid fa-list-check"></i> Acciones del incidente</h2>
+                <p>Medidas, actividades y responsables asociados al incidente.</p>
+            </div>
+            <span class="incident-history-count">{{ acciones|length }} acciones</span>
+        </div>
+        <details class="incident-form-toggle">
+            <summary title="Mostrar formulario para registrar acción" aria-label="Mostrar formulario para registrar acción">
+                <i class="fa-solid fa-plus"></i>
+            </summary>
+            <form id="formAgregarAccion" class="incident-action-form">
+                <h3>Registrar nueva acción</h3>
+                <div>
+                    <label for="accionTipo">Tipo de acción</label>
+                    <input type="text" id="accionTipo" name="action_type" maxlength="1" required>
+                </div>
+                <div>
+                    <label for="accionResponsable">Responsable</label>
+                    <input type="text" id="accionResponsable" name="responsible" maxlength="150">
+                </div>
+                <div>
+                    <label for="accionFecha">Fecha</label>
+                    <input type="date" id="accionFecha" name="action_date">
+                </div>
+                <div>
+                    <label for="accionPosicion">Orden</label>
+                    <input type="number" id="accionPosicion" name="position" value="0" min="0">
+                </div>
+                <div class="form-full">
+                    <label for="accionDescripcion">Descripción</label>
+                    <textarea id="accionDescripcion" name="description" required></textarea>
+                </div>
+                <div class="form-full">
+                    <label for="accionEvidencia">Evidencia</label>
+                    <textarea id="accionEvidencia" name="evidence"></textarea>
+                </div>
+                <div class="form-full">
+                    <button type="submit" class="document-btn document-btn-primary"><i class="fa-solid fa-plus"></i> Registrar acción</button>
+                </div>
+            </form>
+        </details>
+        <div id="mensajeAccion" role="status" aria-live="polite"></div>
+        {% if acciones %}
+        <div class="incident-history-action-list">
+            {% for accion in acciones %}
+            <article class="incident-history-action-item" id="accion-{{ accion.id }}">
+                <div class="incident-history-action-header">
+                    <strong>{{ accion.action_type or 'Acción registrada' }}</strong>
+                    <time>{{ accion.action_date or 'Sin fecha' }}</time>
+                </div>
+                <p>{{ accion.description }}</p>
+                <div class="incident-history-action-meta">
+                    <span><i class="fa-solid fa-user"></i> Responsable: {{ accion.responsible or 'Sin asignar' }}</span>
+                    <span><i class="fa-solid fa-list-ol"></i> Orden: {{ accion.position }}</span>
+                </div>
+                {% if accion.evidence %}
+                <div class="incident-history-action-evidence">
+                    <strong><i class="fa-solid fa-paperclip"></i> Evidencia:</strong>
+                    <p>{{ accion.evidence }}</p>
+                </div>
+                {% endif %}
+                <div class="incident-history-document-actions">
+                    <button type="button" class="document-btn" onclick="editarAccion({{ accion.id }}, {{ accion.action_type|tojson }}, {{ accion.responsible|tojson }}, {{ accion.action_date|tojson }}, {{ accion.description|tojson }}, {{ accion.evidence|tojson }}, {{ accion.position|tojson }})">
+                        <i class="fa-solid fa-pen"></i> Editar
+                    </button>
+                    <button type="button" class="document-btn" onclick="eliminarAccion({{ accion.id }})">
+                        <i class="fa-solid fa-trash"></i> Eliminar
+                    </button>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="incident-history-empty">
+            <i class="fa-regular fa-clipboard"></i>
+            <h3>Sin acciones registradas</h3>
+            <p>Aún no hay acciones asociadas a este incidente.</p>
+        </div>
+        {% endif %}
+    </section>
+    <section class="incident-history-events">
+        <div class="incident-history-section-header">
+            <div>
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> Historial de actividad</h2>
+                <p>Eventos, modificaciones y notificaciones registradas.</p>
+            </div>
+            <span class="incident-history-count">{{ historial|length }} eventos</span>
+        </div>
+        {% if historial %}
+        <div class="incident-history-timeline">
+            {% for evento in historial %}
+            <article class="incident-history-event">
+                <div class="incident-history-event-marker"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <div class="incident-history-event-content">
+                    <div class="incident-history-event-header">
+                        <div>
+                            <span class="incident-history-event-type">{{ evento.event_type }}</span>
+                            <h3>{{ evento.actor or 'Sistema' }}</h3>
+                        </div>
+                        <time>{{ evento.changed_at }}</time>
+                    </div>
+                    <p>{{ evento.description }}</p>
+                    {% if evento.recipients_snapshot %}
+                    <div class="incident-history-recipients">
+                        <strong>Destinatarios:</strong>
+                        <p>{{ evento.recipients_snapshot }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="incident-history-empty">
+            <i class="fa-regular fa-clock"></i>
+            <h3>Sin eventos registrados</h3>
+            <p>Aún no hay movimientos registrados en el historial de este incidente.</p>
+        </div>
+        {% endif %}
+    </section>
+{% else %}
+    <div class="incident-history-empty">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <h3>Incidente no encontrado</h3>
+        <p>No se encontró la información del incidente solicitado.</p>
+    </div>
+{% endif %}
 </div>
-{% endblock %}
-{% block scripts %}
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-    const container = document.getElementById("analysis-container");
-    if (!container) return;
-    const messagesBox = document.getElementById("analysis-messages");
-    const input = document.getElementById("analysis-input");
-    const form = document.getElementById("analysis-form");
-    const sendButton = document.getElementById("analysis-send");
-    const loading = document.getElementById("analysis-loading");
-    const loadingText = document.getElementById("analysis-loading-text");
-    const errorBox = document.getElementById("analysis-error");
-    const documentsEmpty = document.getElementById("documents-empty");
-    const fragmentsBox = document.getElementById("analysis-fragments");
-    const historial = [];
-    let procesando = false;
-    let primerAnalisisCompletado = false;
-    const STORAGE_KEY = "analisis_incidente_estado";
-    const nombresOpciones = {
-        registrar_incidente: "Registrar",
-        ver_registros_similares: "Similares",
-        descargar_plantilla_medidas: "Plantilla de medidas",
-        ver_procedimiento_medidas: "Procedimiento de medidas",
-        descartar_analisis: "Descartar"
-    };
-    function crearElemento(tag, clase, texto) {
-        const elemento = document.createElement(tag);
-        if (clase) elemento.className = clase;
-        if (texto !== undefined) elemento.textContent = texto;
-        return elemento;
-    }
-    function desplazarChat() {
-        messagesBox.scrollTop = messagesBox.scrollHeight;
-    }
-    function mostrarError(mensaje) {
-        errorBox.textContent = mensaje;
-        errorBox.hidden = false;
-    }
-    function ocultarError() {
-        errorBox.hidden = true;
-        errorBox.textContent = "";
-    }
-    function guardarEstado() {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
-            descripcion: container.dataset.descripcion || "",
-            historial: historial,
-            mensajes: messagesBox.innerHTML,
-            primerAnalisisCompletado: primerAnalisisCompletado
-        }));
-    }
-    function irAIncidentesSimilares() {
-        guardarEstado();
-        const params = new URLSearchParams({
-            descripcion: container.dataset.descripcion || ""
-        });
-        if (container.dataset.incidentId) {
-            params.set("incident_id", container.dataset.incidentId);
-        }
-        window.location.href = `${container.dataset.urlSimilares}?${params.toString()}`;
-    }
-    function irARegistrarIncidente() {
-        guardarEstado();
-        const regreso = window.location.pathname + window.location.search;
-        const params = new URLSearchParams({return_url: regreso});
-        window.location.href = `${container.dataset.urlRegistro}?${params.toString()}`;
-    }
-    messagesBox.addEventListener("click", event => {
-        const action = event.target.closest("button.message-action-label[data-action]");
-        if (!action) return;
-        if (action.dataset.action === "similares") irAIncidentesSimilares();
-        if (action.dataset.action === "registrar") irARegistrarIncidente();
-    });
-    function restaurarEstado() {
-        const guardado = sessionStorage.getItem(STORAGE_KEY);
-        if (!guardado) return false;
-        try {
-            const estado = JSON.parse(guardado);
-            if (estado.descripcion !== (container.dataset.descripcion || "")) return false;
-            messagesBox.innerHTML = estado.mensajes || "";
-            historial.push(...(estado.historial || []));
-            primerAnalisisCompletado = estado.primerAnalisisCompletado === true;
-            document.querySelectorAll(".message-sources-button").forEach(eye => {
-                let fragments = [];
-                try { fragments = JSON.parse(eye.dataset.fragments || "[]"); } catch {}
-                configurarBotonFuentes(eye, fragments);
-                if (eye.classList.contains("active")) mostrarFragmentos(fragments);
-            });
-            return true;
-        } catch (error) {
-            console.error("No se pudo restaurar la conversación:", error);
-            return false;
-        }
-    }
-    function mostrarCarga(activa, texto = "El agente está analizando...") {
-        procesando = activa;
-        loading.hidden = !activa;
-        loadingText.textContent = texto;
-        sendButton.disabled = activa;
-        input.disabled = activa;
-    }
-    function agregarMensajeUsuario(texto) {
-        const article = crearElemento("article", "chat-message user-message");
-        article.appendChild(crearElemento("div", "message-role", "Tú"));
-        article.appendChild(crearElemento("div", "message-content", texto));
-        messagesBox.appendChild(article);
-        desplazarChat();
-    }
-    function mostrarFragmentos(fragmentos) {
-        fragmentsBox.replaceChildren();
-        documentsEmpty.hidden = true;
-        fragmentsBox.hidden = false;
-        if (!Array.isArray(fragmentos) || !fragmentos.length) {
-            fragmentsBox.appendChild(crearElemento("p", "documents-no-results", "No se recuperaron fragmentos documentales para esta respuesta."));
-            return;
-        }
-        const heading = crearElemento("p", "documents-results-count", `${fragmentos.length} fragmento(s) recuperado(s)`);
-        fragmentsBox.appendChild(heading);
-        fragmentos.forEach((fragmento, index) => {
-            const card = crearElemento("article", "document-fragment");
-            card.appendChild(crearElemento("span", "fragment-number", `FRAGMENTO ${index + 1}`));
-            card.appendChild(crearElemento("h3", "fragment-title", fragmento.titulo || "Sin título"));
-            const metadata = crearElemento("div", "fragment-metadata");
-            [
-                ["Documento", fragmento.documento],
-                ["ID", fragmento.id],
-                ["Sección", fragmento.seccion],
-                ["Tipo", fragmento.tipo],
-                ["Relevancia", fragmento.relevancia]
-            ].forEach(([label, value]) => {
-                if (value === undefined || value === null || value === "") return;
-                const line = crearElemento("p", "fragment-meta-line");
-                line.appendChild(crearElemento("strong", "", `${label}: `));
-                line.appendChild(document.createTextNode(String(value)));
-                metadata.appendChild(line);
-            });
-            card.appendChild(metadata);
-            card.appendChild(crearElemento("p", "fragment-content", fragmento.contenido || "Sin contenido disponible."));
-            fragmentsBox.appendChild(card);
-        });
-    }
-    function configurarBotonFuentes(eye, fragments) {
-        eye.dataset.fragments = JSON.stringify(fragments);
-        eye.addEventListener("click", () => {
-            const estabaActivo = eye.classList.contains("active");
-            document.querySelectorAll(".message-sources-button").forEach(button => {
-                button.classList.remove("active");
-                button.innerHTML = '<span aria-hidden="true">◉</span> Ver fuentes';
-            });
-            if (estabaActivo) {
-                fragmentsBox.replaceChildren();
-                fragmentsBox.hidden = true;
-                documentsEmpty.hidden = false;
-            } else {
-                eye.classList.add("active");
-                eye.innerHTML = '<span aria-hidden="true">◉</span> Ocultar';
-                mostrarFragmentos(fragments);
-            }
-            guardarEstado();
-        });
-    }
-
-function agregarRespuestaAgente(resultado) {
-    const article = crearElemento("article", "chat-message assistant-message");
-    article.appendChild(crearElemento("div", "message-role", "Agente de privacidad"));
-    article.appendChild(crearElemento("div", "message-content", resultado.respuesta || "No se recibió una respuesta."));
-    const footer = crearElemento("div", "message-footer");
-    const fragments = Array.isArray(resultado.fragmentos_recuperados) ? resultado.fragmentos_recuperados : [];
-    const eye = document.createElement("button");
-    eye.type = "button";
-    eye.className = "message-sources-button";
-    eye.innerHTML = '<span aria-hidden="true">◉</span> Ver fuentes';
-    configurarBotonFuentes(eye, fragments);
-    footer.appendChild(eye);
-    const opciones = resultado.opciones || {};
-    const acciones = Object.entries(nombresOpciones).filter(([clave]) => opciones[clave] === true);
-    if (acciones.length) {
-        const actionsBox = crearElemento("div", "message-actions");
-        acciones.forEach(([clave, nombre]) => {
-            if (clave === "ver_registros_similares" || clave === "registrar_incidente") {
-                const action = crearElemento("button", "message-action-label", nombre);
-                action.type = "button";
-                action.dataset.action = clave === "ver_registros_similares" ? "similares" : "registrar";
-                action.addEventListener("click", () => {
-                    if (action.dataset.action === "similares") irAIncidentesSimilares();
-                    if (action.dataset.action === "registrar") irARegistrarIncidente();
-                });
-                actionsBox.appendChild(action);
-            } else if (clave === "descargar_plantilla_medidas") {
-                const action = crearElemento("a", "message-action-label", "Descargar plantilla de medidas");
-                action.href = container.dataset.urlPlantilla;
-                action.setAttribute("download", "plantilla_medida_correctiva.pdf");
-                actionsBox.appendChild(action);
-            } else if (clave === "ver_procedimiento_medidas") {
-                const action = crearElemento("a", "message-action-label", "Ver procedimiento de medidas");
-                action.href = container.dataset.urlProcedimiento;
-                action.target = "_blank";
-                action.rel = "noopener";
-                actionsBox.appendChild(action);
-            } else {
-                actionsBox.appendChild(crearElemento("span", "message-action-label", nombre));
-            }
-        });
-        footer.appendChild(actionsBox);
-    }
-    article.appendChild(footer);
-    messagesBox.appendChild(article);
-    desplazarChat();
+const incidentId = {{ incidente.id|tojson if incidente else 'null' }};
+const mensajeAdjunto = document.getElementById("mensajeAdjunto");
+function mostrarMensaje(mensaje, error = false) {
+    if (!mensajeAdjunto) return;
+    mensajeAdjunto.textContent = mensaje;
+    mensajeAdjunto.style.color = error ? "#b42318" : "#16803c";
 }
-    async function enviarPeticion(url, datos) {
-        const response = await fetch(url, {
+document.getElementById("formSubirAdjunto")?.addEventListener("submit", async function(event) {
+    event.preventDefault();
+    const archivo = document.getElementById("archivoIncidente").files[0];
+    if (!archivo) return mostrarMensaje("Selecciona un archivo.", true);
+    const datos = new FormData();
+    datos.append("archivo", archivo);
+    try {
+        const respuesta = await fetch(`/incidentes/${incidentId}/adjuntos/subir`, { method: "POST", body: datos });
+        const resultado = await respuesta.json();
+        if (!respuesta.ok) throw new Error(resultado.error || "No se pudo subir el documento.");
+        mostrarMensaje("Documento subido correctamente.");
+        window.location.reload();
+    } catch (error) {
+        mostrarMensaje(error.message, true);
+    }
+});
+async function eliminarAdjunto(id) {
+    if (!confirm("¿Deseas eliminar este documento?")) return;
+    try {
+        const respuesta = await fetch(`/incidentes/adjuntos/${id}/eliminar`, { method: "POST" });
+        const resultado = await respuesta.json();
+        if (!respuesta.ok) throw new Error(resultado.error || "No se pudo eliminar el documento.");
+        document.getElementById(`adjunto-${id}`)?.remove();
+        mostrarMensaje("Documento eliminado correctamente.");
+    } catch (error) {
+        mostrarMensaje(error.message, true);
+    }
+}
+async function editarAdjunto(id, nombreActual) {
+    const nuevoNombre = prompt("Nuevo nombre del documento:", nombreActual);
+    if (nuevoNombre === null || !nuevoNombre.trim()) return;
+    const datos = new FormData();
+    datos.append("file_name", nuevoNombre.trim());
+    try {
+        const respuesta = await fetch(`/incidentes/adjuntos/${id}/modificar`, { method: "POST", body: datos });
+        const resultado = await respuesta.json();
+        if (!respuesta.ok) throw new Error(resultado.error || "No se pudo modificar el documento.");
+        window.location.reload();
+    } catch (error) {
+        mostrarMensaje(error.message, true);
+    }
+}
+document.getElementById("formAgregarAccion")?.addEventListener("submit", async function(event) {
+    event.preventDefault();
+    const datos = {
+        action_type: document.getElementById("accionTipo").value.trim(),
+        responsible: document.getElementById("accionResponsable").value.trim(),
+        action_date: document.getElementById("accionFecha").value || null,
+        position: Number(document.getElementById("accionPosicion").value || 0),
+        description: document.getElementById("accionDescripcion").value.trim(),
+        evidence: document.getElementById("accionEvidencia").value.trim()
+    };
+    if (datos.action_type.length !== 1) {
+        alert("El tipo de acción debe contener un carácter.");
+        return;
+    }
+    if (!datos.description) {
+        alert("La descripción es obligatoria.");
+        return;
+    }
+    try {
+        const respuesta = await fetch(`/incidentes/${incidentId}/acciones/agregar`, {
             method: "POST",
-            headers: {"Content-Type": "application/json"},
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(datos)
         });
-        const resultado = await response.json();
-        if (!response.ok || !resultado.success) {
-            const error = new Error(resultado.error || "No se pudo obtener una respuesta del agente.");
-            error.timeout = response.status === 504;
-            throw error;
-        }
-        return resultado;
-    }
-    async function ejecutarAnalisisInicial() {
-        const descripcion = container.dataset.descripcion || "";
-        if (!descripcion.trim()) {
-            mostrarError("No se recibió la descripción del incidente.");
-            return;
-        }
-        ocultarError();
-        const empty = document.getElementById("analysis-empty-chat");
-        if (empty) empty.remove();
-        agregarMensajeUsuario(descripcion);
-        mostrarCarga(true, "Analizando el incidente y consultando la base documental...");
-        try {
-            const resultado = await enviarPeticion(container.dataset.urlInicial, {descripcion});
-            agregarRespuestaAgente(resultado);
-            historial.push({rol: "usuario", contenido: descripcion});
-            historial.push({rol: "asistente", contenido: resultado.respuesta});
-            primerAnalisisCompletado = true;
-            guardarEstado();
-        } catch (error) {
-            mostrarError(error.message);
-        } finally {
-            mostrarCarga(false);
-            input.focus();
-        }
-    }
-    async function enviarMensaje(texto) {
-        if (procesando || !primerAnalisisCompletado) return;
-        ocultarError();
-        agregarMensajeUsuario(texto);
-        input.value = "";
-        mostrarCarga(true, "El agente está consultando la documentación...");
-        try {
-            const resultado = await enviarPeticion(container.dataset.urlChat, {
-                mensaje: texto,
-                historial: historial
-            });
-            agregarRespuestaAgente(resultado);
-            historial.push({rol: "usuario", contenido: texto});
-            historial.push({rol: "asistente", contenido: resultado.respuesta});
-            guardarEstado();
-        } catch (error) {
-            mostrarError(error.message);
-            input.value = texto;
-        } finally {
-            mostrarCarga(false);
-            input.focus();
-        }
-    }
-    form.addEventListener("submit", event => {
-        event.preventDefault();
-        const texto = input.value.trim();
-        if (texto) enviarMensaje(texto);
-    });
-    const conversacionRestaurada = restaurarEstado();
-    if (!conversacionRestaurada) {
-        if (container.dataset.procesando === "true") {
-            ejecutarAnalisisInicial();
+        const resultado = await respuesta.json();
+        if (!respuesta.ok) throw new Error(resultado.error || "No se pudo registrar la acción.");
+        window.location.reload();
+    } catch (error) {
+        const mensaje = document.getElementById("mensajeAccion");
+        if (mensaje) {
+            mensaje.textContent = error.message;
+            mensaje.style.color = "#b42318";
         } else {
-            primerAnalisisCompletado = true;
+            alert(error.message);
         }
     }
 });
+async function eliminarAccion(id) {
+    if (!confirm("¿Deseas eliminar esta acción?")) return;
+    try {
+        const respuesta = await fetch(`/incidentes/acciones/${id}/eliminar`, { method: "POST" });
+        const resultado = await respuesta.json();
+        if (!respuesta.ok) throw new Error(resultado.error || "No se pudo eliminar la acción.");
+        document.getElementById(`accion-${id}`)?.remove();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+async function editarAccion(id, tipo, responsable, fecha, descripcion, evidencia, posicion) {
+    const nuevoTipo = prompt("Tipo de acción:", tipo || "");
+    if (nuevoTipo === null) return;
+    const nuevoResponsable = prompt("Responsable:", responsable || "");
+    if (nuevoResponsable === null) return;
+    const nuevaFecha = prompt("Fecha (AAAA-MM-DD):", fecha || "");
+    if (nuevaFecha === null) return;
+    const nuevaDescripcion = prompt("Descripción:", descripcion || "");
+    if (nuevaDescripcion === null || !nuevaDescripcion.trim()) return;
+    const nuevaEvidencia = prompt("Evidencia:", evidencia || "");
+    if (nuevaEvidencia === null) return;
+    const nuevoOrden = prompt("Posición:", posicion ?? 1);
+    if (nuevoOrden === null) return;
+    try {
+        const respuesta = await fetch(`/incidentes/acciones/${id}/modificar`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                action_type: nuevoTipo,
+                responsible: nuevoResponsable,
+                action_date: nuevaFecha || null,
+                description: nuevaDescripcion,
+                evidence: nuevaEvidencia,
+                position: Number(nuevoOrden)
+            })
+        });
+        const resultado = await respuesta.json();
+        if (!respuesta.ok) throw new Error(resultado.error || "No se pudo modificar la acción.");
+        window.location.reload();
+    } catch (error) {
+        alert(error.message);
+    }
+}
 </script>
 {% endblock %}

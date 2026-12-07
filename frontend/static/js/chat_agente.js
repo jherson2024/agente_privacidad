@@ -9,6 +9,10 @@ document.addEventListener("DOMContentLoaded",function(){
     const messages=document.getElementById("chat-messages");
     let historial=[];
     let enviando=false;
+    // ESTADO INICIAL: CHAT CERRADO
+    widget.classList.remove("is-minimized");
+    widget.classList.add("is-closed");
+    widget.setAttribute("aria-hidden","true");
     function openChat(){
         widget.classList.remove("is-closed","is-minimized");
         widget.setAttribute("aria-hidden","false");
@@ -20,7 +24,9 @@ document.addEventListener("DOMContentLoaded",function(){
         widget.setAttribute("aria-hidden","true");
     }
     function minimizeChat(){
+        widget.classList.remove("is-closed");
         widget.classList.add("is-minimized");
+        widget.setAttribute("aria-hidden","false");
     }
     function mostrarMensaje(texto,tipo){
         const message=document.createElement("div");
