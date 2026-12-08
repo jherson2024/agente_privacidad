@@ -1,14 +1,18 @@
+import os
 import time
 import logging
 import requests
 from threading import Lock
+from dotenv import load_dotenv
 from app.services.rag_service import RAGService
 
 logger = logging.getLogger(__name__)
-OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
-MODEL = "qwen3:1.7b"
+load_dotenv()
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+MODEL = os.getenv("OLLAMA_MODEL", "qwen3:1.7b")
 _rag_service = None
 _rag_lock = Lock()
+
 def obtener_rag_service():
     global _rag_service
     if _rag_service is None:
@@ -26,12 +30,12 @@ def obtener_contexto(mensaje):
         bloques = []
         for numero, fuente in enumerate(fuentes, start=1):
             bloques.append(
-                f"[Fuente {numero}]\n"
-                f"Documento: {fuente.get('source', 'No especificado')}\n"
-                f"Página: {fuente.get('page', 'No disponible')}\n"
-                f"Contenido:\n{fuente.get('text', '')}"
+                f"[Fuente {numero}]\\n"
+                f"Documento: {fuente.get('source', 'No especificado')}\\n"
+                f"Página: {fuente.get('page', 'No disponible')}\\n"
+                f"Contenido:\\n{fuente.get('text', '')}"
             )
-        return "\n\n".join(bloques)
+        return "\\n\\n".join(bloques)
     except Exception:
         logger.exception("[CHAT] Error al recuperar documentación")
         return ""
@@ -58,9 +62,9 @@ def conversar(mensaje, historial=None):
     if contexto:
         mensajes.append({
             "role": "system",
-            "content": "DOCUMENTACIÓN RECUPERADA PARA ESTA CONSULTA:\n"
+            "content": "DOCUMENTACIÓN RECUPERADA PARA ESTA CONSULTA:\\n"
                        + contexto[:4000]
-                       + "\nUtiliza esta información solo cuando sea pertinente. No inventes referencias."
+                       + "\\nUtiliza esta información solo cuando sea pertinente. No inventes referencias."
         })
 
     mensajes.append({"role": "user", "content": mensaje})
@@ -68,7 +72,7 @@ def conversar(mensaje, historial=None):
 
     try:
         respuesta = requests.post(
-            OLLAMA_URL,
+            f"{OLLAMA_URL}/api/chat",
             json={
                 "model": MODEL,
                 "messages": mensajes,

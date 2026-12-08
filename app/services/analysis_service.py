@@ -1,13 +1,16 @@
 
+import os
 import json
 import time
 import logging
 import requests
+from dotenv import load_dotenv
 from threading import Lock
 from app.services.rag_service import RAGService
 logger = logging.getLogger(__name__)
-OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
-MODEL = "qwen3:1.7b"
+load_dotenv()
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+MODEL = os.getenv("OLLAMA_MODEL", "qwen3:1.7b")
 _rag_service = None
 _rag_lock = Lock()
 def obtener_rag_service():
@@ -71,7 +74,7 @@ def analizar_incidente(datos):
     t_ollama = time.perf_counter()
     try:
         respuesta_http = requests.post(
-            OLLAMA_URL,
+            f"{OLLAMA_URL}/api/generate",
             json={
                 "model": MODEL,
                 "prompt": prompt,
@@ -206,7 +209,7 @@ HISTORIAL:
         "\n\nDevuelve únicamente el JSON solicitado."
     )
     respuesta_http = requests.post(
-        OLLAMA_URL,
+        f"{OLLAMA_URL}/api/generate",
         json={
             "model": MODEL,
             "prompt": prompt,

@@ -104,11 +104,11 @@ def chat():
 def listar_incidentes():
     try:
         incidentes = get_all_incidents()
+        print("DESCRIPCIÓN EN ENDPOINT:", repr(incidentes[0]["description"]) if incidentes else "Sin registros")
         return jsonify({"total": len(incidentes), "incidentes": incidentes}), 200
     except Exception:
         log.exception("[INCIDENTS] Error al obtener la lista de incidentes")
         return jsonify({"error": "Ocurrió un error al obtener los incidentes."}), 500
-
 
 # 3. Chat del análisis de incidentes con RAG dinámico
 @incidents_bp.route("/api/analisis/conversar", methods=["POST"])

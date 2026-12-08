@@ -12,8 +12,19 @@ from app.services.incident_action_service import registrar_accion
 from flask import send_file
 from app.services.incident_attachment_service import obtener_adjunto, obtener_ruta_documento
 from app.services.incident_action_service import modificar_accion, eliminar_accion
+from app.services.documentos_service import guardar_pdf_grupo, listar_pdf_grupos, obtener_pdf_grupo
+from flask import current_app, send_from_directory, jsonify, request
+from pathlib import Path
+from uuid import uuid4
 
 pages_bp = Blueprint("pages", __name__)
+@pages_bp.after_request
+def configurar_codificacion(response):
+    if response.mimetype == "text/html":
+        response.headers["Content-Type"] = "text/html; charset=utf-8"
+    elif response.mimetype == "application/json":
+        response.headers["Content-Type"] = "application/json; charset=utf-8"
+    return response
 def _obtener_user_id():
     user_id = session.get("user_id")
     if not user_id:
@@ -354,3 +365,51 @@ def ruta_registrar_accion(incident_id):
     except Exception:
         current_app.logger.exception("Error al registrar la acción.")
         return jsonify({"success": False, "error": "No se pudo registrar la acción."}), 500
+
+@pages_bp.route("/documentos/institucionales", methods=["GET"])
+def pagina_documentos_institucionales():
+    documentos = listar_pdf_grupos()
+    return render_template("documentos_institucionales.html", documentos=documentos)
+
+@pages_bp.route("/documentos/institucionales/<nombre>/ver", methods=["GET"])
+def ver_documento_institucional(nombre):
+    permitidos = ["plantilla_medida_correctiva.pdf", "Procedimiento_para_medidas_correctivas.pdf"]
+    if nombre not in permitidos:
+        return jsonify({"success": False, "error": "Documento no permitido."}), 404
+    raiz = Path(current_app.root_path)
+    carpeta = raiz / "documentos"
+    if not carpeta.is_dir():
+        carpeta = raiz.parent / "documentos"
+    if not (carpeta / nombre).is_file():
+        return jsonify({"success": False, "error": "No se encontró el documento."}), 404
+    return send_from_directory(carpeta, nombre, mimetype="application/pdf", as_attachment=False)
+@pages_bp.route("/documentos/institucionales/<nombre>/descargar", methods=["GET"])
+def descargar_documento_institucional(nombre):
+    permitidos = ["plantilla_medida_correctiva.pdf", "Procedimiento_para_medidas_correctivas.pdf"]
+    if nombre not in permitidos:
+        return jsonify({"success": False, "error": "Documento no permitido."}), 404
+    raiz = Path(current_app.root_path)
+    carpeta = raiz / "documentos"
+    if not carpeta.is_dir():
+        carpeta = raiz.parent / "documentos"
+    if not (carpeta / nombre).is_file():
+        return jsonify({"success": False, "error": "No se encontró el documento."}), 404
+    return send_from_directory(carpeta, nombre, mimetype="application/pdf", as_attachment=True, download_name=nombre)
+@pages_bp.route("/documentos/institucionales/plantilla/subir", methods=["POST"])
+def subir_plantilla_medida_correctiva():
+    archivo = request.files.get("archivo")
+    if not archivo or not archivo.filename:
+        return jsonify({"success": False, "error": "Selecciona la plantilla completada."}), 400
+    if not archivo.filename.lower().endswith(".pdf"):
+        return jsonify({"success": False, "error": "Solo se permiten archivos PDF."}), 400
+    contenido = archivo.read(20 * 1024 * 1024 + 1)
+    if not contenido or len(contenido) > 20 * 1024 * 1024 or not contenido.startswith(b"%PDF-"):
+        return jsonify({"success": False, "error": "El archivo no es un PDF válido o supera los 20 MB."}), 400
+    carpeta_configurada = current_app.config.get("UPLOAD_FOLDER")
+    if not carpeta_configurada:
+        return jsonify({"success": False, "error": "La aplicación no tiene configurada la carpeta de carga UPLOAD_FOLDER."}), 500
+    carpeta_destino = Path(carpeta_configurada)
+    carpeta_destino.mkdir(parents=True, exist_ok=True)
+    nombre_guardado = f"plantilla_medida_correctiva_completada_{uuid4().hex}.pdf"
+    (carpeta_destino / nombre_guardado).write_bytes(contenido)
+    return jsonify({"success": True, "nombre_guardado": nombre_guardado})

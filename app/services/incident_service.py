@@ -20,6 +20,23 @@ def get_all_incidents():
     try:
         connection = get_db_connection()
         with connection.cursor() as cursor:
+            # COMPROBAR CODIFICACIÓN
+            cursor.execute("SHOW server_encoding;")
+            print("SERVER ENCODING:", cursor.fetchone())
+            cursor.execute("SHOW client_encoding;")
+            print("CLIENT ENCODING:", cursor.fetchone())
+            # COMPROBAR TEXTO Y BYTES DIRECTAMENTE EN POSTGRESQL
+            cursor.execute("""
+                SELECT
+                    description,
+                    encode(convert_to(description, 'UTF8'), 'hex') AS bytes_hex
+                FROM demo.core_incident
+                WHERE id = 2;
+            """)
+            fila = cursor.fetchone()
+            print("TEXTO PYTHON:", repr(fila["description"]) if fila else "Sin registro")
+            print("BYTES POSTGRES:", fila["bytes_hex"] if fila else "Sin registro")
+            # CONSULTA HABITUAL DE INCIDENTES
             cursor.execute("""
                 SELECT id, incident_code, incident_date, incident_time,
                        detection_date, detection_time, incident_type, status,
@@ -34,6 +51,11 @@ def get_all_incidents():
                 ORDER BY incident_date DESC, incident_time DESC;
             """)
             incidentes = [dict(incident) for incident in cursor.fetchall()]
+            print(
+                "DESCRIPCIÓN EN SERVICE:",
+                repr(incidentes[0]["description"]) if incidentes else "Sin registros"
+            )
+            print("ENCODING:", connection.encoding)
             return convertir_valores_json(incidentes)
     except Exception as error:
         print(f"Error al obtener incidentes: {error}")

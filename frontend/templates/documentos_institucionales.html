@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Documentación institucional | UNSA{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/documentos_institucionales.css') }}">
+{% endblock %}
+{% block content %}
+<main class="institutional-page">
+    <section class="institutional-intro">
+        <div class="institutional-intro__icon"><i class="fa-solid fa-circle-info"></i></div>
+        <div>
+            <h2>Información importante</h2>
+            <p>En esta sección encontrarás la plantilla para registrar las medidas correctivas y el procedimiento institucional que orienta su aplicación.</p>
+        </div>
+    </section>
+    <section class="institutional-section">
+        <div class="institutional-section__heading">
+            <div>
+                <span class="institutional-eyebrow">RECURSOS DISPONIBLES</span>
+                <h2>Documentos oficiales</h2>
+            </div>
+            <span class="document-count"><i class="fa-solid fa-file-pdf"></i> 2 documentos</span>
+        </div>
+        <article class="institutional-document">
+            <div class="institutional-document__top">
+                <div class="document-type-icon"><i class="fa-solid fa-file-pdf"></i></div>
+                <div class="institutional-document__info">
+                    <span class="document-category">PLANTILLA INSTITUCIONAL</span>
+                    <h3>Plantilla de medida correctiva</h3>
+                    <p>Descarga la plantilla, completa los campos correspondientes al incidente y vuelve a cargar el documento rellenado.</p>
+                    <span class="document-filename">plantilla_medida_correctiva.pdf</span>
+                </div>
+            </div>
+            <div class="document-preview">
+                <iframe src="{{ url_for('pages.ver_documento_institucional', nombre='plantilla_medida_correctiva.pdf') }}#page=1&toolbar=0&navpanes=0" title="Vista previa de la plantilla de medida correctiva"></iframe>
+            </div>
+            <div class="institutional-document__actions">
+                <a class="document-button document-button--secondary" href="{{ url_for('pages.descargar_documento_institucional', nombre='plantilla_medida_correctiva.pdf') }}"><i class="fa-solid fa-download"></i> Descargar plantilla</a>
+                <a class="document-button document-button--outline" href="{{ url_for('pages.ver_documento_institucional', nombre='plantilla_medida_correctiva.pdf') }}" target="_blank" rel="noopener"><i class="fa-solid fa-eye"></i> Ver PDF</a>
+                <label class="document-button document-button--primary" for="completed-template"><i class="fa-solid fa-upload"></i> Subir plantilla completada</label>
+                <input type="file" id="completed-template" accept=".pdf,application/pdf" hidden>
+            </div>
+            <p class="document-upload-message" id="upload-message" role="status"></p>
+        </article>
+        <article class="institutional-document">
+            <div class="institutional-document__top">
+                <div class="document-type-icon"><i class="fa-solid fa-book-open"></i></div>
+                <div class="institutional-document__info">
+                    <span class="document-category">MANUAL DE PROCEDIMIENTO</span>
+                    <h3>Procedimiento para medidas correctivas</h3>
+                    <p>Consulta las directrices institucionales y conoce el procedimiento que debe seguirse para aplicar medidas correctivas.</p>
+                    <span class="document-filename">Procedimiento_para_medidas_correctivas.pdf</span>
+                </div>
+            </div>
+            <div class="document-preview">
+                <iframe src="{{ url_for('pages.ver_documento_institucional', nombre='Procedimiento_para_medidas_correctivas.pdf') }}#page=1&toolbar=0&navpanes=0" title="Vista previa del procedimiento para medidas correctivas"></iframe>
+            </div>
+            <div class="institutional-document__actions">
+                <a class="document-button document-button--primary" href="{{ url_for('pages.ver_documento_institucional', nombre='Procedimiento_para_medidas_correctivas.pdf') }}" target="_blank" rel="noopener"><i class="fa-solid fa-book-open"></i> Consultar procedimiento</a>
+                <a class="document-button document-button--secondary" href="{{ url_for('pages.descargar_documento_institucional', nombre='Procedimiento_para_medidas_correctivas.pdf') }}"><i class="fa-solid fa-download"></i> Descargar documento</a>
+            </div>
+        </article>
+    </section>
+    <footer class="institutional-footer">
+        <i class="fa-solid fa-circle-check"></i>
+        <p>Verifica que la plantilla esté completa y sea legible antes de cargarla al sistema. Consulta el procedimiento institucional como referencia para la aplicación de las medidas correctivas.</p>
+    </footer>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/documentos_institucionales.js') }}"></script>
+{% endblock %}

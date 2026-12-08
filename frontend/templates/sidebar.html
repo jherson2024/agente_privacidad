@@ -1,3 +1,4 @@
+
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
         <div class="sidebar-brand">
@@ -12,9 +13,15 @@
         <span class="sidebar-section-title">MENÚ PRINCIPAL</span>
         <ul class="sidebar-menu">
             <li>
-                <a href="/" class="sidebar-link {% if request.path == '/' or request.path == '/panel' %}active{% endif %}">
+                <a href="{{ url_for('pages.panel_principal') }}" class="sidebar-link {% if request.path == '/' or request.path == '/panel' %}active{% endif %}">
                     <i class="fa-solid fa-shield-halved sidebar-icon"></i>
                     <span>Incidentes</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('pages.pagina_documentos_institucionales') }}" class="sidebar-link {% if request.path == '/documentos/institucionales' %}active{% endif %}">
+                    <i class="fa-solid fa-folder-open sidebar-icon"></i>
+                    <span>Documento Medida Correctiva</span>
                 </a>
             </li>
         </ul>
