@@ -29,7 +29,7 @@ def get_all_incidents():
                        affected_data_types, num_affected_subjects,
                        compromised_system, affected_url,
                        security_measures_adopted, resolved_date, created_at
-                FROM demo.core_incident
+                FROM core_incident
                 WHERE is_deleted = FALSE
                 ORDER BY incident_date DESC, incident_time DESC;
             """)
@@ -50,7 +50,7 @@ def get_incident_by_code(incident_code):
         with connection.cursor() as cursor:
             cursor.execute("""
                 SELECT *
-                FROM demo.core_incident
+                FROM core_incident
                 WHERE incident_code = %s AND is_deleted = FALSE;
             """, (incident_code,))
             incident = cursor.fetchone()
@@ -70,7 +70,7 @@ def get_incident_by_id(incident_id):
         with connection.cursor() as cursor:
             cursor.execute("""
                 SELECT *
-                FROM demo.core_incident
+                FROM core_incident
                 WHERE id = %s AND is_deleted = FALSE;
             """, (incident_id,))
             incident = cursor.fetchone()
@@ -91,7 +91,7 @@ def get_incident_history(incident_id):
             cursor.execute("""
                 SELECT id, event_type, changed_at, actor,
                        description, recipients_snapshot, changed_by_id
-                FROM demo.core_incidenthistory
+                FROM core_incidenthistory
                 WHERE incident_id = %s
                 ORDER BY changed_at DESC, id DESC;
             """, (incident_id,))

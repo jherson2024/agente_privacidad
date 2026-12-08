@@ -6,8 +6,9 @@ import requests
 from threading import Lock
 from app.services.rag_service import RAGService
 logger = logging.getLogger(__name__)
-OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
-MODEL = "qwen3:1.7b"
+from app import config
+OLLAMA_URL = config.ollama_base_url() + "/api/generate"
+MODEL = config.ollama_modelo()
 _rag_service = None
 _rag_lock = Lock()
 def obtener_rag_service():
@@ -85,7 +86,7 @@ def analizar_incidente(datos):
                     "num_thread": 4
                 }
             },
-            timeout=(3, 30)
+            timeout=(config.ollama_timeout_conexion(), config.ollama_timeout_analisis())
         )
         respuesta_http.raise_for_status()
         cuerpo = respuesta_http.json()
@@ -220,7 +221,7 @@ HISTORIAL:
                 "num_thread": 4
             }
         },
-        timeout=(3, 30)
+        timeout=(config.ollama_timeout_conexion(), config.ollama_timeout_analisis())
     )
     respuesta_http.raise_for_status()
     cuerpo = respuesta_http.json()

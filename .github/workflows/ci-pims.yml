@@ -1,0 +1,96 @@
+# CI del Agente de Gestión de Incidentes y Brechas (Grupo 4), adaptado del kit PIMS 06/12/2026.
+# Solo CI: pruebas + build de imagen identificada por SHA. NO despliega en Contabo y NO usa
+# secretos del VPS. La publicación OCI es manual (workflow_dispatch) y requiere que el
+# administrador defina el registro acordado.
+name: PIMS - pruebas y build (Grupo 4)
+
+on:
+  pull_request:
+  push:
+    branches: [main, integracion-pims]
+  workflow_dispatch:
+    inputs:
+      publicar_imagen:
+        description: "Publicar la imagen en el registro acordado (requiere vars.OCI_REGISTRY y secretos del registro)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: pims_ci
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci_solo_pruebas
+        options: >-
+          --health-cmd "pg_isready -U ci -d pims_ci"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+        ports:
+          - 5432:5432
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar archivos principales
+        run: |
+          test -f Dockerfile || { echo 'Falta Dockerfile'; exit 1; }
+          test -f FICHA_ENTREGA.md || { echo 'Falta ficha de entrega'; exit 1; }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Pruebas unitarias (sin dependencias externas)
+        run: python -m pytest -q
+
+      - name: Pruebas de integración con PostgreSQL 17 de ensayo
+        env:
+          PIMS_TEST_DB: "1"
+          DB_HOST: localhost
+          DB_PORT: "5432"
+          DB_NAME: pims_ci
+          DB_USER: ci
+          DB_PASSWORD: ci_solo_pruebas
+          DB_SSLMODE: disable
+        run: python -m pytest -q tests/integration/test_postgres.py
+
+  imagen:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar imagen de comprobación (etiquetada por SHA)
+        run: docker build --pull -t "pims-g4-incidentes:${GITHUB_SHA}" .
+
+      - name: Prueba de humo del contenedor (/health y usuario no root)
+        run: |
+          docker run -d --name smoke -p 127.0.0.1:8000:8000 -e SERVICE_API_TOKEN=ci "pims-g4-incidentes:${GITHUB_SHA}"
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8000/health && break; sleep 2; done
+          test "$(docker exec smoke id -u)" != "0"
+          # Sin BD ni Ollama, /ready debe declarar 503 (no se maquilla el estado)
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/ready)" = "503"
+          docker rm -f smoke
+
+      - name: Publicar imagen OCI (manual, solo si el registro está acordado)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publicar_imagen && vars.OCI_REGISTRY != '' }}
+        env:
+          OCI_REGISTRY: ${{ vars.OCI_REGISTRY }}
+          OCI_REPOSITORY: ${{ vars.OCI_REPOSITORY }}
+          OCI_USERNAME: ${{ secrets.OCI_USERNAME }}
+          OCI_PASSWORD: ${{ secrets.OCI_PASSWORD }}
+        run: |
+          echo "$OCI_PASSWORD" | docker login "$OCI_REGISTRY" -u "$OCI_USERNAME" --password-stdin
+          destino="$OCI_REGISTRY/$OCI_REPOSITORY:${GITHUB_SHA}"
+          docker tag "pims-g4-incidentes:${GITHUB_SHA}" "$destino"
+          docker push "$destino"
+          docker inspect --format '{{index .RepoDigests 0}}' "$destino"

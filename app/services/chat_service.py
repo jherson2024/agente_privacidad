@@ -5,8 +5,9 @@ from threading import Lock
 from app.services.rag_service import RAGService
 
 logger = logging.getLogger(__name__)
-OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
-MODEL = "qwen3:1.7b"
+from app import config
+OLLAMA_URL = config.ollama_base_url() + "/api/chat"
+MODEL = config.ollama_modelo()
 _rag_service = None
 _rag_lock = Lock()
 def obtener_rag_service():
@@ -81,7 +82,7 @@ def conversar(mensaje, historial=None):
                     "num_thread": 4
                 }
             },
-            timeout=(3, 10)
+            timeout=(config.ollama_timeout_conexion(), config.ollama_timeout_chat())
         )
         respuesta.raise_for_status()
         datos = respuesta.json()

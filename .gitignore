@@ -16,3 +16,12 @@ venv/
 # Archivos del sistema
 .DS_Store
 Thumbs.db
+
+# Modelos de Ollama y entorno local
+ollama_models/
+.venv/
+!.env.example
+!.env.docker.example
+.pytest_cache/
+app/uploads/
+uploads/

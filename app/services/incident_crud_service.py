@@ -1,5 +1,6 @@
 
 from datetime import datetime, timezone
+from psycopg2.extras import Json
 from app.database import get_db_connection
 CAMPOS_PERMITIDOS = {
     "incident_code", "rep_document_number", "rep_document_expiry",
@@ -26,17 +27,20 @@ CAMPOS_OBLIGATORIOS = {
 def _obtener_usuario(cursor, user_id):
     if not user_id:
         raise ValueError("El usuario autenticado es obligatorio.")
-    cursor.execute("SELECT username FROM demo.auth_user WHERE id = %s", (user_id,))
+    cursor.execute("SELECT username FROM auth_user WHERE id = %s", (user_id,))
     usuario = cursor.fetchone()
     if not usuario:
         raise ValueError("El usuario indicado no existe.")
     return usuario["username"]
 def _registrar_historial(cursor, incident_id, event_type, actor, user_id, description):
     cursor.execute("""
-        INSERT INTO demo.core_incidenthistory
+        INSERT INTO core_incidenthistory
         (event_type, changed_at, actor, description, changed_by_id, incident_id)
         VALUES (%s, %s, %s, %s, %s, %s);
     """, (event_type, datetime.now(timezone.utc), actor, description, user_id, incident_id))
+def _adaptar_valor(valor):
+    """Las listas y diccionarios se guardan como JSON (columnas jsonb), no como arreglos."""
+    return Json(valor) if isinstance(valor, (list, dict)) else valor
 def _validar_datos(datos, crear=False):
     if not isinstance(datos, dict) or not datos:
         raise ValueError("Debe proporcionar los datos del incidente.")
@@ -52,7 +56,7 @@ def listar_incidentes():
     try:
         with connection.cursor() as cursor:
             cursor.execute("""
-                SELECT * FROM demo.core_incident
+                SELECT * FROM core_incident
                 WHERE is_deleted = FALSE
                 ORDER BY incident_date DESC, incident_time DESC;
             """)
@@ -64,7 +68,7 @@ def obtener_incidente(incident_id):
     try:
         with connection.cursor() as cursor:
             cursor.execute("""
-                SELECT * FROM demo.core_incident
+                SELECT * FROM core_incident
                 WHERE id = %s AND is_deleted = FALSE;
             """, (incident_id,))
             return cursor.fetchone()
@@ -80,13 +84,13 @@ def registrar_incidente(datos, user_id):
             campos = list(datos.keys()) + [
                 "created_at", "updated_at", "is_deleted", "created_by_id"
             ]
-            valores = [datos[campo] for campo in datos] + [
+            valores = [_adaptar_valor(datos[campo]) for campo in datos] + [
                 ahora, ahora, False, user_id
             ]
             columnas = ", ".join(campos)
             placeholders = ", ".join(["%s"] * len(campos))
             cursor.execute(f"""
-                INSERT INTO demo.core_incident ({columnas})
+                INSERT INTO core_incident ({columnas})
                 VALUES ({placeholders})
                 RETURNING *;
             """, valores)
@@ -107,7 +111,7 @@ def modificar_incidente(incident_id, datos, user_id):
         with connection.cursor() as cursor:
             actor = _obtener_usuario(cursor, user_id)
             cursor.execute("""
-                SELECT * FROM demo.core_incident
+                SELECT * FROM core_incident
                 WHERE id = %s AND is_deleted = FALSE
                 FOR UPDATE;
             """, (incident_id,))
@@ -125,9 +129,9 @@ def modificar_incidente(incident_id, datos, user_id):
             ahora = datetime.now(timezone.utc)
             asignaciones = [f"{campo} = %s" for campo, _, _ in cambios]
             asignaciones.extend(["updated_at = %s", "updated_by_id = %s"])
-            valores = [nuevo for _, _, nuevo in cambios] + [ahora, user_id, incident_id]
+            valores = [_adaptar_valor(nuevo) for _, _, nuevo in cambios] + [ahora, user_id, incident_id]
             cursor.execute(f"""
-                UPDATE demo.core_incident
+                UPDATE core_incident
                 SET {', '.join(asignaciones)}
                 WHERE id = %s
                 RETURNING *;
@@ -152,7 +156,7 @@ def eliminar_incidente(incident_id, user_id):
         with connection.cursor() as cursor:
             actor = _obtener_usuario(cursor, user_id)
             cursor.execute("""
-                SELECT * FROM demo.core_incident
+                SELECT * FROM core_incident
                 WHERE id = %s AND is_deleted = FALSE
                 FOR UPDATE;
             """, (incident_id,))
@@ -161,7 +165,7 @@ def eliminar_incidente(incident_id, user_id):
                 raise ValueError("El incidente no existe o ya está eliminado.")
             ahora = datetime.now(timezone.utc)
             cursor.execute("""
-                UPDATE demo.core_incident
+                UPDATE core_incident
                 SET is_deleted = TRUE,
                     deleted_at = %s,
                     deleted_by_id = %s,

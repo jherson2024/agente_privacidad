@@ -14,14 +14,14 @@ def _obtener_ruta_segura(ruta_relativa):
 def _obtener_usuario(cursor, user_id):
     if not user_id:
         raise ValueError("El usuario autenticado es obligatorio.")
-    cursor.execute("SELECT username FROM demo.auth_user WHERE id = %s", (user_id,))
+    cursor.execute("SELECT username FROM auth_user WHERE id = %s", (user_id,))
     usuario = cursor.fetchone()
     if not usuario:
         raise ValueError("El usuario indicado no existe.")
     return usuario["username"]
 def _registrar_historial(cursor, incident_id, event_type, actor, user_id, description):
     cursor.execute("""
-        INSERT INTO demo.core_incidenthistory
+        INSERT INTO core_incidenthistory
         (event_type, changed_at, actor, description, changed_by_id, incident_id)
         VALUES (%s, %s, %s, %s, %s, %s);
     """, (event_type, datetime.now(timezone.utc), actor, description, user_id, incident_id))
@@ -47,13 +47,13 @@ def registrar_adjunto(incident_id, archivo, uploaded_by_id):
         with connection.cursor() as cursor:
             actor = _obtener_usuario(cursor, uploaded_by_id)
             cursor.execute("""
-                SELECT id FROM demo.core_incident
+                SELECT id FROM core_incident
                 WHERE id = %s AND is_deleted = FALSE;
             """, (incident_id,))
             if not cursor.fetchone():
                 raise ValueError("El incidente no existe o está eliminado.")
             cursor.execute("""
-                INSERT INTO demo.core_incidentattachment
+                INSERT INTO core_incidentattachment
                 (file, file_name, uploaded_at, incident_id, uploaded_by_id)
                 VALUES (%s, %s, %s, %s, %s)
                 RETURNING id, file, file_name, uploaded_at, incident_id, uploaded_by_id;
@@ -79,8 +79,8 @@ def listar_adjuntos(incident_id):
             cursor.execute("""
                 SELECT a.id, a.file, a.file_name, a.uploaded_at, a.incident_id, a.uploaded_by_id,
                        u.username AS uploaded_by
-                FROM demo.core_incidentattachment a
-                LEFT JOIN demo.auth_user u ON u.id = a.uploaded_by_id
+                FROM core_incidentattachment a
+                LEFT JOIN auth_user u ON u.id = a.uploaded_by_id
                 WHERE a.incident_id = %s
                 ORDER BY a.uploaded_at DESC, a.id DESC;
             """, (incident_id,))
@@ -94,8 +94,8 @@ def obtener_adjunto(attachment_id):
             cursor.execute("""
                 SELECT a.id, a.file, a.file_name, a.uploaded_at, a.incident_id, a.uploaded_by_id,
                        u.username AS uploaded_by
-                FROM demo.core_incidentattachment a
-                LEFT JOIN demo.auth_user u ON u.id = a.uploaded_by_id
+                FROM core_incidentattachment a
+                LEFT JOIN auth_user u ON u.id = a.uploaded_by_id
                 WHERE a.id = %s;
             """, (attachment_id,))
             return cursor.fetchone()
@@ -116,7 +116,7 @@ def modificar_adjunto(attachment_id, archivo=None, file_name=None, user_id=None)
         with connection.cursor() as cursor:
             actor = _obtener_usuario(cursor, user_id)
             cursor.execute("""
-                SELECT * FROM demo.core_incidentattachment
+                SELECT * FROM core_incidentattachment
                 WHERE id = %s
                 FOR UPDATE;
             """, (attachment_id,))
@@ -144,7 +144,7 @@ def modificar_adjunto(attachment_id, archivo=None, file_name=None, user_id=None)
                 nuevo_file = adjunto["file"]
                 nuevo_nombre = (file_name or adjunto["file_name"])[:255]
             cursor.execute("""
-                UPDATE demo.core_incidentattachment
+                UPDATE core_incidentattachment
                 SET file = %s, file_name = %s, uploaded_at = %s
                 WHERE id = %s
                 RETURNING id, file, file_name, uploaded_at, incident_id, uploaded_by_id;
@@ -171,7 +171,7 @@ def eliminar_adjunto(attachment_id, user_id):
         with connection.cursor() as cursor:
             actor = _obtener_usuario(cursor, user_id)
             cursor.execute("""
-                SELECT * FROM demo.core_incidentattachment
+                SELECT * FROM core_incidentattachment
                 WHERE id = %s
                 FOR UPDATE;
             """, (attachment_id,))
@@ -179,7 +179,7 @@ def eliminar_adjunto(attachment_id, user_id):
             if not adjunto:
                 raise ValueError("El documento no existe.")
             cursor.execute("""
-                DELETE FROM demo.core_incidentattachment
+                DELETE FROM core_incidentattachment
                 WHERE id = %s
                 RETURNING id;
             """, (attachment_id,))

@@ -13,9 +13,12 @@ from flask import send_file
 from app.services.incident_attachment_service import obtener_adjunto, obtener_ruta_documento
 from app.services.incident_action_service import modificar_accion, eliminar_accion
 
+from app import config
+
 pages_bp = Blueprint("pages", __name__)
 def _obtener_user_id():
-    user_id = session.get("user_id")
+    # APP_DEFAULT_USER_ID solo debe usarse en pruebas locales (el proyecto aún no tiene inicio de sesión).
+    user_id = session.get("user_id") or config.usuario_por_defecto()
     if not user_id:
         raise ValueError("No se encontró el usuario autenticado en la sesión.")
     return user_id
@@ -224,7 +227,7 @@ def historial_incidente(incident_id):
             cursor.execute("""
                 SELECT id, event_type, changed_at, actor, description,
                        recipients_snapshot, changed_by_id
-                FROM demo.core_incidenthistory
+                FROM core_incidenthistory
                 WHERE incident_id = %s
                 ORDER BY changed_at DESC, id DESC;
             """, (incident_id,))
@@ -232,7 +235,7 @@ def historial_incidente(incident_id):
             cursor.execute("""
                 SELECT id, incident_id, action_type, responsible,
                        action_date, description, evidence, position
-                FROM demo.core_incidentaction
+                FROM core_incidentaction
                 WHERE incident_id = %s
                 ORDER BY position ASC, action_date ASC, id ASC;
             """, (incident_id,))

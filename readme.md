@@ -21,6 +21,12 @@ Para iniciar la aplicación, ejecutar el siguiente comando desde el directorio r
 ```bash
 python app.py
 ```
+## Integración con PIMS
+El agente está preparado para su validación como servicio independiente dentro de la plataforma PIMS. Aún no está desplegado ni conectado.
+- API de servicio `/servicio/v1` con token, y salud en `/health` y `/ready`: [docs/CONTRATO_API.md](docs/CONTRATO_API.md)
+- Docker, migraciones PostgreSQL, pruebas y CI: [docs/INTEGRACION_PIMS.md](docs/INTEGRACION_PIMS.md)
+- Ficha de entrega: [FICHA_ENTREGA.md](FICHA_ENTREGA.md)
+
 ## Base de conocimiento
 La base documental considera ISO/IEC 27701:2025, la Política de Privacidad de la UNSA y documentos adaptados para la implementación simulada del PIMS. La información recuperada permite al agente fundamentar sus respuestas y orientar al usuario durante las actividades de gestión de incidentes y privacidad.
 

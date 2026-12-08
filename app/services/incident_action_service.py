@@ -4,14 +4,14 @@ from app.database import get_db_connection
 def _obtener_usuario(cursor, user_id):
     if not user_id:
         raise ValueError("El usuario autenticado es obligatorio.")
-    cursor.execute("SELECT username FROM demo.auth_user WHERE id = %s", (user_id,))
+    cursor.execute("SELECT username FROM auth_user WHERE id = %s", (user_id,))
     usuario = cursor.fetchone()
     if not usuario:
         raise ValueError("El usuario indicado no existe.")
     return usuario["username"]
 def _registrar_historial(cursor, incident_id, event_type, actor, user_id, description, recipients_snapshot=None):
     cursor.execute("""
-        INSERT INTO demo.core_incidenthistory
+        INSERT INTO core_incidenthistory
             (event_type, changed_at, actor, description, recipients_snapshot, changed_by_id, incident_id)
         VALUES (%s, %s, %s, %s, %s, %s, %s)
         RETURNING id;
@@ -28,12 +28,12 @@ def registrar_accion(incident_id, action_type, description, responsible=None, ac
     try:
         with connection.cursor() as cursor:
             actor = _obtener_usuario(cursor, user_id)
-            cursor.execute("SELECT id FROM demo.core_incident WHERE id = %s AND is_deleted = FALSE", (incident_id,))
+            cursor.execute("SELECT id FROM core_incident WHERE id = %s AND is_deleted = FALSE", (incident_id,))
             if not cursor.fetchone():
                 raise ValueError("El incidente no existe o está eliminado.")
             fecha = action_date or date.today()
             cursor.execute("""
-                INSERT INTO demo.core_incidentaction
+                INSERT INTO core_incidentaction
                     (incident_id, action_type, responsible, action_date, description, evidence, position)
                 VALUES (%s, %s, %s, %s, %s, %s, %s)
                 RETURNING id, incident_id, action_type, responsible, action_date, description, evidence, position;
@@ -54,7 +54,7 @@ def listar_acciones(incident_id):
         with connection.cursor() as cursor:
             cursor.execute("""
                 SELECT id, incident_id, action_type, responsible, action_date, description, evidence, position
-                FROM demo.core_incidentaction
+                FROM core_incidentaction
                 WHERE incident_id = %s
                 ORDER BY position ASC, action_date ASC, id ASC;
             """, (incident_id,))
@@ -67,7 +67,7 @@ def obtener_accion(action_id):
         with connection.cursor() as cursor:
             cursor.execute("""
                 SELECT id, incident_id, action_type, responsible, action_date, description, evidence, position
-                FROM demo.core_incidentaction
+                FROM core_incidentaction
                 WHERE id = %s;
             """, (action_id,))
             return cursor.fetchone()
@@ -86,7 +86,7 @@ def modificar_accion(action_id, datos, user_id):
             actor = _obtener_usuario(cursor, user_id)
             cursor.execute("""
                 SELECT id, incident_id, action_type, responsible, action_date, description, evidence, position
-                FROM demo.core_incidentaction
+                FROM core_incidentaction
                 WHERE id = %s
                 FOR UPDATE;
             """, (action_id,))
@@ -109,7 +109,7 @@ def modificar_accion(action_id, datos, user_id):
                 connection.commit()
                 return anterior
             cursor.execute("""
-                UPDATE demo.core_incidentaction
+                UPDATE core_incidentaction
                 SET action_type = %s, responsible = %s, action_date = %s,
                     description = %s, evidence = %s, position = %s
                 WHERE id = %s
@@ -141,7 +141,7 @@ def eliminar_accion(action_id, user_id):
             actor = _obtener_usuario(cursor, user_id)
             cursor.execute("""
                 SELECT id, incident_id, action_type, responsible, action_date, description, evidence, position
-                FROM demo.core_incidentaction
+                FROM core_incidentaction
                 WHERE id = %s
                 FOR UPDATE;
             """, (action_id,))
@@ -150,7 +150,7 @@ def eliminar_accion(action_id, user_id):
                 raise ValueError("La acción no existe.")
             detalle = f"Se eliminó la acción ID {accion['id']}. Tipo: {accion['action_type']}; Responsable: {accion['responsible'] or 'No especificado'}; Descripción: {accion['description']}."
             _registrar_historial(cursor, accion["incident_id"], "DELETE", actor, user_id, detalle)
-            cursor.execute("DELETE FROM demo.core_incidentaction WHERE id = %s", (action_id,))
+            cursor.execute("DELETE FROM core_incidentaction WHERE id = %s", (action_id,))
         connection.commit()
         return accion
     except Exception:

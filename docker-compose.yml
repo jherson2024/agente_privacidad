@@ -1,0 +1,82 @@
+# Entorno LOCAL de ensayo del agente (no es el despliegue de Contabo).
+# - El agente solo se publica en 127.0.0.1 (no en la red).
+# - PostgreSQL y Ollama NO publican puertos: solo son accesibles en la red interna.
+# Uso:
+#   copy .env.docker.example .env.docker   (y completar valores)
+#   docker compose --env-file .env.docker up -d --build
+#   docker compose --env-file .env.docker run --rm migraciones
+#   Ollama en contenedor (opcional):  docker compose --profile ollama up -d
+#     y luego: docker compose exec ollama ollama pull qwen3:1.7b
+
+name: pims-g4-incidentes
+
+services:
+  agente:
+    build: .
+    image: pims-g4-incidentes:local
+    restart: unless-stopped
+    env_file: .env.docker
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      PORT: "8000"
+    ports:
+      - "127.0.0.1:${AGENTE_PUERTO_LOCAL:-8000}:8000"
+    volumes:
+      - adjuntos:/app/data/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # permite usar el Ollama instalado en el equipo
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1g
+
+  migraciones:
+    image: pims-g4-incidentes:local
+    profiles: ["herramientas"]
+    env_file: .env.docker
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+    command: ["sh", "-c", "python db/gestionar_bd.py migrar && python db/gestionar_bd.py cargar-ensayo && python db/gestionar_bd.py estado"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-pims}
+      POSTGRES_USER: ${DB_USER:-pims_g4}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en .env.docker}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # Sin "ports": PostgreSQL no se expone fuera de la red de Docker.
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    # Sin "ports": solo accesible como http://ollama:11434 dentro de la red.
+
+volumes:
+  pgdata:
+  adjuntos:
+  ollama:
