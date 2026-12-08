@@ -6,7 +6,7 @@
 **ID exacto en el orquestador:** PENDIENTE – lo asigna el administrador (se configura con `PIMS_AGENT_ID`)
 **Repositorio:** https://github.com/jherson2024/agente_privacidad
 **Rama:** `integracion-pims`
-**SHA de commit probado (40 caracteres):** _(completar con `git rev-parse HEAD` tras el commit final; ver «Evidencias»)_
+**SHA de commit probado (40 caracteres):** `2c67b4580bb4a2f011dbf6d739c66e78c10a527a`
 **Imagen OCI y digest, si existe:** No publicada. Imagen local `pims-g4-incidentes:local` (612 MB). Se publicará etiquetada por SHA cuando se acuerde el registro.
 
 ## API/contrato
