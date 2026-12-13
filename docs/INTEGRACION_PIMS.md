@@ -51,8 +51,9 @@ flowchart LR
 | `FLASK_SECRET_KEY` | – (secreto) | Sesiones de la interfaz web |
 | `PIMS_AGENT_ID` | – | ID asignado por el administrador |
 | `APP_DEFAULT_USER_ID` | – | Solo pruebas locales (no hay inicio de sesión) |
-| `PORT`, `GUNICORN_WORKERS`, `GUNICORN_THREADS`, `GUNICORN_TIMEOUT` | 8000, 2, 4, 120 | Contenedor |
-| `INCIDENT_UPLOAD_FOLDER` | /app/data/uploads/incidentes | Adjuntos (volumen) |
+| `PORT`, `GUNICORN_WORKERS`, `GUNICORN_THREADS`, `GUNICORN_TIMEOUT` | 8000, 1, 4, 120 | Contenedor |
+| `INCIDENT_UPLOAD_FOLDER` / `PIMS_DATA_DIR` | /data/uploads/incidentes · /data | Adjuntos y documentos (volumen persistente `/data`) |
+| `DATABASE_URL` | – (secreto) | Conexión completa en PIMS; tiene prioridad sobre `DB_*` |
 
 Plantillas: `.env.example` (local) y `.env.docker.example` (compose).
 
@@ -94,8 +95,9 @@ $env:RUN_OLLAMA_TESTS="1"; python -m pytest tests/integration/test_ollama_real.p
 
 | Prueba | Resultado |
 |---|---|
-| Unitarias (autenticación, contratos, validación, errores, timeouts, rutas originales, RAG, configuración) | 43 passed |
-| Integración con PostgreSQL 17 de ensayo (contenedor `postgres:17`) | 7 passed |
+| Unitarias (autenticación, contratos, validación, errores, timeouts, rutas originales, RAG, configuración, DATABASE_URL, migración con rol limitado, TF-IDF, jobs pims-*, Dockerfile) | 67 passed |
+| Integración con PostgreSQL 17 de ensayo, incluida migración con rol limitado | 8 passed |
+| Simulación del broker PIMS (`--read-only`, UID 10001, `pims-db-check`, `pims-migrate`, `pims-import`, `pims-backup`, `/health` 200, `/servicio/v1/incidentes` 200) | OK |
 | Integración con Ollama real (qwen3:1.7b) | 2 passed |
 | Docker: build, usuario no root, healthcheck `healthy`, `/ready` 200 con dependencias reales | OK |
 | docker compose completo + migraciones; PostgreSQL sin puertos publicados | OK |

@@ -2,9 +2,8 @@
 -- Reproduce las tablas que usa la aplicación (antes en gestitel.demo, modelo Django).
 -- NO destructiva: solo CREATE ... IF NOT EXISTS. No toca public, core ni otros esquemas.
 -- {{ESQUEMA}} lo sustituye db/gestionar_bd.py con el valor validado de DB_SCHEMA.
--- En PIMS el esquema lo crea el administrador; aquí solo se crea si no existe y hay permiso.
-
-CREATE SCHEMA IF NOT EXISTS {{ESQUEMA}};
+-- El esquema NO se crea aquí: en PIMS ya existe y el rol limitado no tiene CREATE sobre la base.
+-- En local, db/gestionar_bd.py lo crea solo si falta y el rol tiene permiso.
 
 CREATE TABLE IF NOT EXISTS {{ESQUEMA}}.auth_user (
     id            BIGSERIAL PRIMARY KEY,

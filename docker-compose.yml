@@ -23,7 +23,7 @@ services:
     ports:
       - "127.0.0.1:${AGENTE_PUERTO_LOCAL:-8000}:8000"
     volumes:
-      - adjuntos:/app/data/uploads
+      - adjuntos:/data
     depends_on:
       postgres:
         condition: service_healthy
@@ -37,8 +37,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "1.5"
-          memory: 1g
+          cpus: "1"
+          memory: 768M
 
   migraciones:
     image: pims-g4-incidentes:local

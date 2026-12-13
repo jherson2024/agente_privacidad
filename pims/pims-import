@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Job del broker PIMS: carga datos en el esquema del agente «incidentes».
+
+Uso: pims-import [/data/ruta/archivo.sql]
+Sin argumento carga los 20 incidentes sintéticos incluidos (datos_prueba.sql).
+Con argumento, el archivo debe estar dentro de /data y ser .sql con el mismo formato
+(prefijo «demo.» que se sustituye por DB_SCHEMA). Usa pg_advisory_xact_lock(27704, 2)
+y no duplica la carga de ensayo. Resumen JSON en stdout, sin secretos.
+"""
+import contextlib
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "/app")
+
+
+def main():
+    resumen = {"agent": "incidentes", "action": "import", "ok": False}
+    try:
+        ruta = None
+        if len(sys.argv) > 1:
+            ruta = Path(sys.argv[1]).resolve()
+            if not str(ruta).startswith("/data/") or not ruta.is_file() or ruta.suffix.lower() != ".sql":
+                raise ValueError("El archivo debe ser .sql y estar dentro de /data.")
+        from app import config
+        from app.database import get_db_connection
+        from db import gestionar_bd
+
+        resumen["schema"] = config.esquema_bd()
+        resumen["source"] = str(ruta) if ruta else "datos_prueba.sql"
+        with contextlib.redirect_stdout(sys.stderr):  # stdout queda solo para el JSON
+            gestionar_bd.cargar_ensayo(ruta)
+        con = get_db_connection()
+        try:
+            with con.cursor() as cur:
+                cur.execute("SELECT COUNT(*) AS n FROM core_incident")
+                resumen["incidents"] = cur.fetchone()["n"]
+        finally:
+            con.close()
+        resumen["ok"] = True
+    except Exception as error:
+        resumen["error"] = f"{type(error).__name__}: {str(error).strip()[:300]}"
+    print(json.dumps(resumen, ensure_ascii=False))
+    return 0 if resumen["ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

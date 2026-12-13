@@ -1,3 +1,4 @@
+import os
 
 import time
 import logging
@@ -23,7 +24,7 @@ def procesar_reporte(formulario):
         log.info("[REPORT] Enviando POST a /api/analizar; timeout=60s")
         inicio_peticion = time.perf_counter()
         respuesta = requests.post(
-            "http://127.0.0.1:5000/api/analizar",
+            f"http://127.0.0.1:{os.getenv('PORT', '8000')}/api/analizar",
             json=datos,
             timeout=60
         )

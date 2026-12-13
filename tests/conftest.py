@@ -21,6 +21,8 @@ _BD_UNITARIA = {"DB_HOST": "127.0.0.1", "DB_PORT": "9", "DB_NAME": "inexistente"
 _INTEGRACION = os.getenv("PIMS_TEST_DB") == "1"
 for clave, valor in {**_BASE, **({} if _INTEGRACION else _BD_UNITARIA)}.items():
     os.environ[clave] = valor
+if not _INTEGRACION:
+    os.environ.pop("DATABASE_URL", None)  # las unitarias nunca usan una conexión real
 
 
 @pytest.fixture(scope="session")

@@ -7,7 +7,6 @@ __pycache__
 .pytest_cache
 .env
 .env.*
-!.env.example
 ollama_models
 knowledge
 plantillas
@@ -20,3 +19,5 @@ tests
 *.ps1
 *.bat
 *.md
+*.tar
+pims_kit

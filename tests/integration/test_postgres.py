@@ -17,7 +17,7 @@ ESQUEMA = f"g4_pytest_{uuid.uuid4().hex[:8]}"
 
 
 def _gestionar(*args):
-    env = {**os.environ, "DB_SCHEMA": ESQUEMA}
+    env = {**os.environ, "DB_SCHEMA": ESQUEMA, "PYTHONIOENCODING": "utf-8"}
     return subprocess.run([sys.executable, str(RAIZ / "db" / "gestionar_bd.py"), *args],
                           capture_output=True, text=True, env=env, cwd=RAIZ, encoding="utf-8")
 
@@ -108,3 +108,30 @@ def test_reversion_exige_confirmacion_y_funciona():
         cur.execute("SELECT to_regclass(%s) AS r", (f"{ESQUEMA}.core_incident",))
         assert cur.fetchone()["r"] is None
     con.close()
+
+
+def test_migracion_con_rol_limitado_como_pims():
+    """Como en PIMS: el rol solo tiene USAGE/CREATE en su esquema y NO CREATE en la base."""
+    from app.database import get_db_connection
+    sufijo = uuid.uuid4().hex[:8]
+    esquema, rol, clave = f"g4_rol_{sufijo}", f"g4_rol_{sufijo}", uuid.uuid4().hex
+    con = get_db_connection()
+    con.autocommit = True
+    with con.cursor() as cur:
+        cur.execute(f"CREATE SCHEMA {esquema}")
+        cur.execute(f"CREATE ROLE {rol} LOGIN PASSWORD %s NOSUPERUSER NOCREATEDB NOCREATEROLE", (clave,))
+        cur.execute(f"GRANT USAGE, CREATE ON SCHEMA {esquema} TO {rol}")
+        cur.execute("SELECT has_database_privilege(%s, current_database(), 'CREATE') AS p", (rol,))
+        assert cur.fetchone()["p"] is False
+    try:
+        env = {**os.environ, "DB_SCHEMA": esquema, "DB_USER": rol, "DB_PASSWORD": clave, "PYTHONIOENCODING": "utf-8"}
+        env.pop("DATABASE_URL", None)
+        for accion, esperado in (("migrar", "V001"), ("migrar", "ya estaba al día"), ("cargar-ensayo", ": 20")):
+            r = subprocess.run([sys.executable, str(RAIZ / "db" / "gestionar_bd.py"), accion], capture_output=True,
+                               text=True, env=env, cwd=RAIZ, encoding="utf-8")
+            assert r.returncode == 0 and esperado in r.stdout, r.stdout + r.stderr
+    finally:
+        with con.cursor() as cur:
+            cur.execute(f"DROP SCHEMA IF EXISTS {esquema} CASCADE")
+            cur.execute(f"DROP ROLE IF EXISTS {rol}")
+        con.close()

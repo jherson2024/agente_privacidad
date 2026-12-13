@@ -1,8 +1,7 @@
 
 from datetime import date, time, datetime
 from app.database import get_db_connection
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
+from app.rag.tfidf import VectorizadorTfidf, similitud_coseno
 
 def convertir_valores_json(datos):
     """Convierte fechas y horas a formatos compatibles con JSON."""
@@ -132,15 +131,11 @@ def buscar_incidentes_similares(descripcion, exclude_id=None, top_k=50):
                 partes.append(str(valor))
         return " ".join(partes)
     documentos = [construir_texto(i) for i in incidentes]
-    vectorizer = TfidfVectorizer(
-        lowercase=True,
-        strip_accents="unicode",
-        ngram_range=(1, 2),
-        sublinear_tf=True
-    )
+    vectorizer = VectorizadorTfidf(ngramas=(1, 2))
     try:
-        matriz = vectorizer.fit_transform(documentos + [descripcion.strip()])
-        similitudes = cosine_similarity(matriz[-1], matriz[:-1]).flatten()
+        matriz = vectorizer.ajustar_transformar(documentos + [descripcion.strip()])
+        consulta = matriz[-1]
+        similitudes = [similitud_coseno(consulta, documento) for documento in matriz[:-1]]
     except ValueError:
         similitudes = [0.0] * len(incidentes)
     resultados = []

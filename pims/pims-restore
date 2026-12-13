@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""Runs in the image as UID 10001, using only the existing limited database role."""
+from pathlib import Path
+import subprocess
+import sys
+from pims_postgres import environment,schema
+p=Path(sys.argv[1])
+if not str(p).startswith('/data/') or not p.is_file():raise SystemExit('Respaldo inválido')
+env=environment();own=schema(env)
+if p.suffix.lower()=='.sql':
+    command=['psql','--no-psqlrc','--set=ON_ERROR_STOP=on','--single-transaction','--file',str(p)]
+else:
+    command=['pg_restore','--no-owner','--no-privileges','--exit-on-error','--single-transaction','--schema',own,'--dbname',env['PGDATABASE'],str(p)]
+subprocess.run(command,env=env,check=True)

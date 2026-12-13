@@ -1,6 +1,9 @@
+import logging
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from app import config
+
+log = logging.getLogger(__name__)
 
 
 def get_db_connection():
@@ -18,5 +21,7 @@ def get_db_connection():
             **parametros,
         )
     except psycopg2.Error as error:
-        print(f"Error al conectar con PostgreSQL: {error}")
+        # Nunca se registran la contraseña ni DATABASE_URL; solo el tipo de error y el destino.
+        log.error("No se pudo conectar con PostgreSQL (%s) en %s:%s/%s.", type(error).__name__,
+                  parametros.get("host"), parametros.get("port"), parametros.get("dbname"))
         raise

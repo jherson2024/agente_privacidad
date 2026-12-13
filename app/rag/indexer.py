@@ -3,11 +3,9 @@ import re
 import time
 import logging
 import threading
-import numpy as np
 from pathlib import Path
 from typing import Dict, List
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
+from app.rag.tfidf import PATRON_PALABRAS, VectorizadorTfidf, mejores, similitud_coseno
 logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 FRAGMENTS_DIR = PROJECT_ROOT / "fragmentos"
@@ -15,7 +13,7 @@ class DocumentIndexer:
     """Indexador TF-IDF de fragmentos documentales TXT."""
     def __init__(self):
         self.chunks: List[Dict] = []
-        self.vectorizer = TfidfVectorizer(lowercase=True, strip_accents="unicode", ngram_range=(1, 2), sublinear_tf=True, token_pattern=r"(?u)\b\w+\b")
+        self.vectorizer = VectorizadorTfidf(ngramas=(1, 2), patron=PATRON_PALABRAS)
         self.matrix = None
         self._lock = threading.RLock()
         print("[INDEXER] Indexador TF-IDF creado.", flush=True)
@@ -64,7 +62,7 @@ class DocumentIndexer:
             try:
                 self.chunks = self.cargar_fragmentos()
                 textos = [c["_search_text"] for c in self.chunks]
-                self.matrix = self.vectorizer.fit_transform(textos)
+                self.matrix = self.vectorizer.ajustar_transformar(textos)
                 print(f"[INDEXER] Índice creado en memoria: {len(self.chunks)} fragmentos. Tiempo: {time.perf_counter()-inicio:.3f}s", flush=True)
                 return True
             except Exception:
@@ -81,9 +79,9 @@ class DocumentIndexer:
             query = str(query or "").strip()
             if not query or top_k <= 0:
                 return []
-            vector = self.vectorizer.transform([query])
-            scores = cosine_similarity(vector, self.matrix).flatten()
-            indices = np.argsort(scores)[::-1][:top_k]
+            vector = self.vectorizer.transformar([query])[0]
+            scores = [similitud_coseno(vector, documento) for documento in self.matrix]
+            indices = mejores(scores, top_k)
             resultados = []
             for i in indices:
                 chunk = self.chunks[int(i)]

@@ -23,6 +23,12 @@ from app.database import get_db_connection  # noqa: E402
 MIGRACIONES = RAIZ / "db" / "migrations"
 DATOS_ENSAYO = RAIZ / "datos_prueba.sql"
 TABLA_CONTROL = "pims_schema_migraciones"
+# Espacio de advisory locks reservado por PIMS para el agente «incidentes».
+LOCK_CLASSID = 27704
+LOCK_MIGRACION = 1
+LOCK_CARGA = 2
+TABLAS_REQUERIDAS = ("auth_user", "core_incident", "core_incidentaction",
+                     "core_incidentattachment", "core_incidenthistory")
 
 
 def _sql(ruta, esquema):
@@ -33,10 +39,40 @@ def _migraciones():
     return sorted(p for p in MIGRACIONES.glob("V*.sql") if not p.name.endswith(".down.sql"))
 
 
+def _bloquear(cursor, objid):
+    """Serializa migraciones/cargas concurrentes con el lock reservado (se libera al terminar la transacción)."""
+    cursor.execute("SET LOCAL lock_timeout = '15s'")
+    cursor.execute("SELECT pg_advisory_xact_lock(%s, %s)", (LOCK_CLASSID, objid))
+
+
+def _asegurar_esquema(cursor, esquema):
+    """No ejecuta CREATE SCHEMA si el esquema ya existe (rol limitado de PIMS).
+
+    Solo en un PostgreSQL local de desarrollo, si el esquema falta y el rol tiene CREATE
+    sobre la base, lo crea. Después exige que search_path apunte a ese esquema.
+    """
+    cursor.execute("SELECT 1 FROM information_schema.schemata WHERE schema_name = %s", (esquema,))
+    if not cursor.fetchone():
+        cursor.execute("SELECT has_database_privilege(current_user, current_database(), 'CREATE') AS puede")
+        if not cursor.fetchone()["puede"]:
+            raise RuntimeError(f"El esquema '{esquema}' no existe y el rol no puede crearlo; debe crearlo el administrador.")
+        cursor.execute(f"CREATE SCHEMA {esquema}")
+    cursor.execute("SELECT current_schema() AS s")
+    actual = cursor.fetchone()["s"]
+    if actual != esquema:
+        raise RuntimeError(f"search_path apunta a '{actual}' y no al esquema del agente '{esquema}'.")
+
+
 def _asegurar_control(cursor, esquema):
-    cursor.execute(f"CREATE SCHEMA IF NOT EXISTS {esquema}")
+    _asegurar_esquema(cursor, esquema)
     cursor.execute(f"""CREATE TABLE IF NOT EXISTS {esquema}.{TABLA_CONTROL} (
         version VARCHAR(100) PRIMARY KEY, aplicada_en TIMESTAMPTZ NOT NULL DEFAULT NOW())""")
+
+
+def tablas_faltantes(cursor, esquema):
+    cursor.execute("SELECT table_name FROM information_schema.tables WHERE table_schema = %s", (esquema,))
+    presentes = {f["table_name"] for f in cursor.fetchall()}
+    return [t for t in TABLAS_REQUERIDAS if t not in presentes]
 
 
 def _aplicadas(cursor, esquema):
@@ -61,11 +97,13 @@ def estado():
         con.close()
 
 
-def migrar():
+def migrar(silencioso=False):
+    """Aplica migraciones pendientes en una transacción. Devuelve la lista de versiones nuevas."""
     esquema = config.esquema_bd()
     con = get_db_connection()
     try:
         with con.cursor() as cur:
+            _bloquear(cur, LOCK_MIGRACION)
             _asegurar_control(cur, esquema)
             aplicadas = set(_aplicadas(cur, esquema))
             nuevas = []
@@ -75,23 +113,31 @@ def migrar():
                 cur.execute(_sql(ruta, esquema))
                 cur.execute(f"INSERT INTO {esquema}.{TABLA_CONTROL} (version) VALUES (%s)", (ruta.stem,))
                 nuevas.append(ruta.stem)
+            faltan = tablas_faltantes(cur, esquema)
+            if faltan:
+                raise RuntimeError(f"Faltan tablas tras migrar: {faltan}")
         con.commit()
-        print("Migraciones aplicadas:", nuevas or "ninguna (ya estaba al día)")
+        if not silencioso:
+            print("Migraciones aplicadas:", nuevas or "ninguna (ya estaba al día)")
+        return nuevas
     except Exception:
         con.rollback()
-        print("ERROR: se revirtió la transacción completa.")
+        if not silencioso:
+            print("ERROR: se revirtió la transacción completa.")
         raise
     finally:
         con.close()
 
 
-def cargar_ensayo():
-    """Carga datos_prueba.sql reemplazando el esquema 'demo' por DB_SCHEMA. No borra nada."""
+def cargar_ensayo(ruta=None):
+    """Carga datos_prueba.sql (u otro SQL del mismo formato) cambiando 'demo.' por DB_SCHEMA. No borra nada."""
     esquema = config.esquema_bd()
-    sql = re.sub(r"\bdemo\.", f"{esquema}.", DATOS_ENSAYO.read_text(encoding="utf-8"))
+    origen = Path(ruta) if ruta else DATOS_ENSAYO
+    sql = re.sub(r"\bdemo\.", f"{esquema}.", origen.read_text(encoding="utf-8"))
     con = get_db_connection()
     try:
         with con.cursor() as cur:
+            _bloquear(cur, LOCK_CARGA)
             cur.execute("SELECT COUNT(*) AS n FROM core_incident WHERE incident_code LIKE 'UNSA-INC-%%'")
             if cur.fetchone()["n"]:
                 print("Los datos de ensayo ya están cargados; no se duplican.")

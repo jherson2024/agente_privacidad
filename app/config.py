@@ -6,6 +6,7 @@ Ollama en 127.0.0.1:11434 con qwen3:1.7b).
 """
 import os
 import re
+from urllib.parse import parse_qs, unquote, urlsplit
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -44,17 +45,42 @@ def esquema_bd():
     return esquema
 
 
+def _desde_database_url(url):
+    """Datos de conexión desde DATABASE_URL (postgresql:// o postgresql+psycopg2://)."""
+    partes = urlsplit(url.strip())
+    if partes.scheme not in ("postgresql", "postgres", "postgresql+psycopg2"):
+        raise ValueError("DATABASE_URL debe usar el esquema postgresql://.")
+    if not partes.hostname or not partes.username or not partes.path.strip("/"):
+        raise ValueError("DATABASE_URL incompleta: requiere usuario, host y base de datos.")
+    datos = {
+        "host": partes.hostname,
+        "port": str(partes.port or 5432),
+        "dbname": unquote(partes.path.lstrip("/")),
+        "user": unquote(partes.username),
+        "password": unquote(partes.password) if partes.password is not None else None,
+    }
+    sslmode = parse_qs(partes.query).get("sslmode")
+    if sslmode:
+        datos["sslmode"] = sslmode[0]
+    return datos
+
+
 def bd():
-    return {
+    """Parámetros de conexión. DATABASE_URL (PIMS) tiene prioridad; DB_* queda para uso local."""
+    datos = {
         "host": os.getenv("DB_HOST", "localhost"),
         "port": os.getenv("DB_PORT", "5432"),
         "dbname": os.getenv("DB_NAME", "gestitel"),
         "user": os.getenv("DB_USER", "postgres"),
         "password": os.getenv("DB_PASSWORD"),
-        "connect_timeout": _entero("DB_CONNECT_TIMEOUT", 5),
         "sslmode": os.getenv("DB_SSLMODE", "prefer"),
-        "schema": esquema_bd(),
     }
+    url = os.getenv("DATABASE_URL", "").strip()
+    if url:
+        datos.update(_desde_database_url(url))
+    datos["connect_timeout"] = _entero("DB_CONNECT_TIMEOUT", 5)
+    datos["schema"] = esquema_bd()
+    return datos
 
 
 def ollama_base_url():

@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Job del broker PIMS: aplica las migraciones del agente «incidentes» en su esquema.
+
+Se ejecuta dentro de la imagen como 10001:10001 con el rol limitado. No crea esquemas
+(el administrador ya los creó), usa lock_timeout = 15s y pg_advisory_xact_lock(27704, 1),
+y escribe en stdout un resumen JSON sin contraseñas ni tokens.
+"""
+import json
+import os
+import sys
+
+sys.path.insert(0, "/app")
+
+
+def main():
+    resumen = {"agent": "incidentes", "action": "migrate", "ok": False}
+    try:
+        if not (os.getenv("DATABASE_URL") or os.getenv("DB_HOST")):
+            raise RuntimeError("Falta DATABASE_URL (o DB_*) para conectar con PostgreSQL.")
+        from app import config
+        from app.database import get_db_connection
+        from db import gestionar_bd
+
+        esquema = config.esquema_bd()
+        resumen["schema"] = esquema
+        resumen["applied"] = gestionar_bd.migrar(silencioso=True)
+        con = get_db_connection()
+        try:
+            with con.cursor() as cur:
+                resumen["missing_tables"] = gestionar_bd.tablas_faltantes(cur, esquema)
+                resumen["versions"] = gestionar_bd._aplicadas(cur, esquema)
+        finally:
+            con.close()
+        resumen["ok"] = not resumen["missing_tables"]
+    except Exception as error:  # el mensaje de psycopg2 no incluye la contraseña
+        resumen["error"] = f"{type(error).__name__}: {str(error).strip()[:300]}"
+    print(json.dumps(resumen, ensure_ascii=False))
+    return 0 if resumen["ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
