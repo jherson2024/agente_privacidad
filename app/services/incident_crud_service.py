@@ -74,12 +74,39 @@ def obtener_incidente(incident_id):
             return cursor.fetchone()
     finally:
         connection.close()
+PREFIJO_CODIGO = "UNSA-INC-"
+ESTADO_INICIAL = "A"  # Registrado
+
+
+def _siguiente_codigo(cursor):
+    """Genera el siguiente código UNSA-INC-NNN; el bloqueo evita códigos duplicados entre registros simultáneos."""
+    cursor.execute("SELECT pg_advisory_xact_lock(27704, 3);")
+    cursor.execute("""
+        SELECT COALESCE(MAX(CAST(SUBSTRING(incident_code FROM '[0-9]+$') AS INTEGER)), 0) AS ultimo
+        FROM core_incident
+        WHERE incident_code ~ %s;
+    """, ("^" + PREFIJO_CODIGO + "[0-9]+$",))
+    return f"{PREFIJO_CODIGO}{cursor.fetchone()['ultimo'] + 1:03d}"
+
+
 def registrar_incidente(datos, user_id):
+    datos = dict(datos or {})
+    # El formulario web no envía código ni estado: se asignan automáticamente.
+    generar_codigo = not datos.get("incident_code")
+    if generar_codigo:
+        datos["incident_code"] = ""
+    if not datos.get("status"):
+        datos["status"] = ESTADO_INICIAL
+    for campo in ("affected_data_types", "security_measures_adopted", "affected_cid"):
+        if datos.get(campo) is None:
+            datos[campo] = []
     _validar_datos(datos, crear=True)
     connection = get_db_connection()
     try:
         with connection.cursor() as cursor:
             actor = _obtener_usuario(cursor, user_id)
+            if generar_codigo:
+                datos["incident_code"] = _siguiente_codigo(cursor)
             ahora = datetime.now(timezone.utc)
             campos = list(datos.keys()) + [
                 "created_at", "updated_at", "is_deleted", "created_by_id"

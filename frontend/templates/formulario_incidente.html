@@ -11,14 +11,19 @@
             <p class="incident-form-title">{% if incidente %}Editar incidente{% else %}Registro de incidente{% endif %}</p>
             <p>{% if incidente %}Modifica la información del incidente seleccionado.{% else %}Completa la información del incidente de seguridad para su registro y seguimiento.{% endif %}</p>
         </div>
-        <a href="{{ url_for('pages.historial_incidente', incident_id=incidente.id) }}" class="btn-back">← Volver al incidente</a>
+        {% set id_incidente = incident_id or (incidente.id if incidente and incidente.id else None) %}
+        {% if id_incidente %}
+        <a href="{{ url_for('pages.historial_incidente', incident_id=id_incidente) }}" class="btn-back">← Volver al incidente</a>
+        {% else %}
+        <a href="{{ url_for('pages.panel_principal') }}" class="btn-back">← Volver al panel</a>
+        {% endif %}
     </header>
     {% if error %}<div class="form-alert form-alert-error">{{ error }}</div>{% endif %}
     {% if resultado %}<div class="form-alert form-alert-success">{{ resultado }}</div>{% endif %}
     {% if errores %}<div class="form-alert form-alert-error"><p>Revisa los siguientes campos:</p><ul>{% for mensaje in errores %}<li>{{ mensaje }}</li>{% endfor %}</ul></div>{% endif %}
     <form action="{{ url_for('pages.guardar_incidente') }}" method="POST" enctype="multipart/form-data" id="incident-registration-form">
-        {% if incidente %}
-        <input type="hidden" name="incident_id" value="{{ incidente.id }}">
+        {% if id_incidente %}
+        <input type="hidden" name="incident_id" value="{{ id_incidente }}">
         {% endif %}
         <p class="form-legend"><span class="required-label">*</span> Campos obligatorios.</p>
         <section class="incident-form-section">
@@ -148,7 +153,7 @@
             <div class="form-grid">
                 <div class="form-field"><label for="affected_treatment">Tratamiento de datos afectado</label><input type="text" id="affected_treatment" name="affected_treatment" maxlength="200" value="{{ incidente.affected_treatment if incidente else '' }}"></div>
                 <div class="form-field"><label for="num_affected_subjects">Número estimado de personas afectadas</label><input type="number" id="num_affected_subjects" name="num_affected_subjects" min="0" value="{{ incidente.num_affected_subjects if incidente and incidente.num_affected_subjects is not none else '' }}"></div>
-                <div class="form-field form-field-full"><label for="affected_data_types">Tipos de datos personales afectados</label><textarea id="affected_data_types" name="affected_data_types" rows="2" placeholder="Indica los tipos de datos afectados">{{ incidente.affected_data_types|tojson if incidente and incidente.affected_data_types is not none else '' }}</textarea></div>
+                <div class="form-field form-field-full"><label for="affected_data_types">Tipos de datos personales afectados</label><textarea id="affected_data_types" name="affected_data_types" rows="2" placeholder="Indica los tipos de datos afectados">{% set valor_affected_data_types = incidente.affected_data_types if incidente and incidente.affected_data_types is defined and incidente.affected_data_types is not none else '' %}{{ valor_affected_data_types if valor_affected_data_types is string else valor_affected_data_types|tojson }}</textarea></div>
             </div>
         </section>
         <section class="incident-form-section">
@@ -220,7 +225,7 @@
                     </select>
                 </div>
                 <div class="form-field"><label for="resolved_date">Fecha de resolución</label><input type="date" id="resolved_date" name="resolved_date" value="{{ incidente.resolved_date if incidente else '' }}"></div>
-                <div class="form-field form-field-full"><label for="security_measures_adopted">Descripción de las medidas adoptadas</label><textarea id="security_measures_adopted" name="security_measures_adopted" rows="3">{{ incidente.security_measures_adopted|tojson if incidente and incidente.security_measures_adopted is not none else '' }}</textarea></div>
+                <div class="form-field form-field-full"><label for="security_measures_adopted">Descripción de las medidas adoptadas</label><textarea id="security_measures_adopted" name="security_measures_adopted" rows="3">{% set valor_security_measures_adopted = incidente.security_measures_adopted if incidente and incidente.security_measures_adopted is defined and incidente.security_measures_adopted is not none else '' %}{{ valor_security_measures_adopted if valor_security_measures_adopted is string else valor_security_measures_adopted|tojson }}</textarea></div>
                 <div class="form-field form-field-full">
                     <label for="affected_cid">Dimensiones afectadas</label>
                     <select id="affected_cid" name="affected_cid" multiple>

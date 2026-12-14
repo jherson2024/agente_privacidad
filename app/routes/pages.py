@@ -22,12 +22,29 @@ def _obtener_user_id():
     if not user_id:
         raise ValueError("No se encontró el usuario autenticado en la sesión.")
     return user_id
+def _texto_a_lista(valor):
+    """Acepta JSON (como lo guarda el sistema) o texto libre separado por comas o saltos de línea."""
+    valor = (valor or "").strip()
+    if not valor:
+        return []
+    try:
+        resultado = json.loads(valor)
+    except json.JSONDecodeError:
+        return [parte.strip() for parte in valor.replace("\n", ",").split(",") if parte.strip()]
+    if isinstance(resultado, list):
+        return resultado
+    return [resultado] if resultado not in (None, "") else []
+
+
 def _obtener_datos_formulario():
     datos = request.form.to_dict()
     datos.pop("incident_id", None)
     campos_booleanos = {"involves_personal_data"}
     campos_enteros = {"num_affected_subjects"}
-    campos_json = {"affected_data_types", "security_measures_adopted", "affected_cid"}
+    campos_json = {"affected_data_types", "security_measures_adopted"}
+    if "affected_cid" in request.form:
+        # Lista de selección múltiple: se toman todas las opciones marcadas.
+        datos["affected_cid"] = [v for v in request.form.getlist("affected_cid") if v]
     for campo in campos_booleanos:
         if campo in datos:
             datos[campo] = datos[campo].strip().lower() in ("true", "1", "on", "si", "sí")
@@ -37,8 +54,7 @@ def _obtener_datos_formulario():
             datos[campo] = int(valor) if valor else None
     for campo in campos_json:
         if campo in datos:
-            valor = datos[campo].strip()
-            datos[campo] = json.loads(valor) if valor else []
+            datos[campo] = _texto_a_lista(datos[campo])
     for campo, valor in datos.items():
         if valor == "":
             datos[campo] = None
@@ -70,19 +86,11 @@ def panel_principal():
 @pages_bp.route("/incidentes")
 @pages_bp.route("/incidentes/lista")
 def lista_incidentes():
-    filtros = {
-        "q": request.args.get("q", ""),
-        "estado": request.args.get("estado", ""),
-        "severidad": request.args.get("severidad", ""),
-        "tipo": request.args.get("tipo", ""),
-        "fecha": request.args.get("fecha", "")
-    }
-    try:
-        incidentes = listar_incidentes()
-        return render_template("lista_incidentes.html", incidentes=incidentes, filtros=filtros)
-    except Exception:
-        current_app.logger.exception("Error al listar los incidentes.")
-        return render_template("lista_incidentes.html", incidentes=[], filtros=filtros), 500
+    # La lista de incidentes forma parte del panel principal; se conservan los filtros recibidos.
+    filtros = {clave: valor for clave, valor in request.args.items() if clave in ("q", "estado", "severidad", "tipo", "fecha") and valor}
+    return redirect(url_for("pages.panel_principal", **filtros))
+
+
 # 3. Mostrar página de análisis
 @pages_bp.route("/incidentes/analisis", methods=["GET", "POST"])
 @pages_bp.route("/incidentes/analisis/<int:incident_id>", methods=["GET", "POST"])
